@@ -19,7 +19,7 @@ Single source of truth for which service uses which host port. Check this (and r
 | 8091  | Gokapi            | files.gmojsoski.com               |
 | 8090  | Linkwarden        | linkwarden.gmojsoski.com          |
 | 8092  | KitchenOwl        | shopping.gmojsoski.com            |
-| 8095  | Stirling PDF      | device-ip:8095 (local only)       |
+| 8095  | Stirling PDF      | stirling.gmojsoski.com + device-ip:8095 |
 | 8096  | Jellyfin          | jellyfin.gmojsoski.com            |
 | 8097  | Paperless         | paperless.gmojsoski.com           |
 | 8098  | Outline           | (wiki, local only)                |

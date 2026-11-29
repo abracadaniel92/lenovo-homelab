@@ -5,6 +5,30 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-11-29] Stirling PDF made public at stirling.gmojsoski.com
+
+**Why:** owner wants it reachable away from home (planned iOS wrapper app,
+`docker/stirling-pdf/ios-app-plan.md`). Login was already on (`enableLogin: true`,
+lockout after 5 tries). Owner enables TOTP 2FA on the account at first public login.
+
+**Change (live):**
+- `~/.cloudflared/config.yml`: added `stirling.gmojsoski.com -> http://localhost:8080`
+  above the catch-all (backup `config.yml.bak-pre-stirling`). Repo `cloudflare/config.yml` mirrored.
+- DNS: `docker exec cloudflared-cloudflared-1 cloudflared tunnel --origincert
+  /home/goce/.cloudflared/cert.pem route dns portfolio stirling.gmojsoski.com`
+  (no dashboard step needed; cert.pem is on lemongrab).
+- `docker/caddy/config.d/50-utilities.caddy`: `@stirling` handle ->
+  `http://172.17.0.1:8095`, no gzip. Validated, then restarted caddy, then cloudflared.
+- `scripts/verify-services.sh`: added to SUBDOMAINS. README, port-map, Stirling README updated.
+
+**Verification:** via Cloudflare (`curl --resolve` to 172.67.205.31): `/login` 200 "Sign In -
+Stirling PDF", `/api/v1/config/app-config` -> `Authentication required`. cloudflared:
+4 connections registered. `verify-services.sh`: all others healthy; stirling showed `000`
+only because Pi-hole (192.168.1.98) had cached NXDOMAIN from before the record
+existed (SOA negative TTL 1800 s). Clears on its own; no change made on the Pi.
+
+**Gotcha:** Cloudflare free plan rejects uploads over 100 MB; large PDFs only via LAN `:8095`.
+
 ## [2026-11-25] Update round: 12 containers, update-check false positive fixed, 24.7 GB pruned
 
 **Symptom:** `update-check.sh --print` listed 12 containers with newer images, plus

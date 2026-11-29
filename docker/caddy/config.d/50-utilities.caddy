@@ -29,3 +29,9 @@ handle @cal {
 	# No gzip: Next.js already compresses its own responses.
 	reverse_proxy http://172.17.0.1:8101
 }
+
+@stirling host stirling.gmojsoski.com
+handle @stirling {
+	# No gzip: mostly PDF uploads/downloads, already compressed.
+	reverse_proxy http://172.17.0.1:8095
+}

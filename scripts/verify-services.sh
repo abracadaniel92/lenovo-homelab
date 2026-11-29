@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Configuration
-SUBDOMAINS=("gmojsoski.com" "jellyfin.gmojsoski.com" "cloud.gmojsoski.com" "vault.gmojsoski.com" "paperless.gmojsoski.com" "mattermost.gmojsoski.com" "linkwarden.gmojsoski.com" "immich.gmojsoski.com" "rss.gmojsoski.com" "cal.gmojsoski.com")
+SUBDOMAINS=("gmojsoski.com" "jellyfin.gmojsoski.com" "cloud.gmojsoski.com" "vault.gmojsoski.com" "paperless.gmojsoski.com" "mattermost.gmojsoski.com" "linkwarden.gmojsoski.com" "immich.gmojsoski.com" "rss.gmojsoski.com" "cal.gmojsoski.com" "stirling.gmojsoski.com")
 LOG_FILE="/opt/homelab/logs/verification.log"
 
 mkdir -p "$(dirname "$LOG_FILE")"

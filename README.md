@@ -51,7 +51,7 @@ Reverse proxy is **Caddy** (`localhost:8080`), fronted by a **Cloudflare Tunnel*
 | Cal | cal.gmojsoski.com | Scheduling / booking pages |
 | Outline | local only | Wiki / knowledge base |
 | Home Assistant + Mosquitto | local only | Home automation, MQTT broker |
-| Stirling PDF | local only (`:8095`) | PDF toolkit |
+| Stirling PDF | stirling.gmojsoski.com (+ LAN `:8095`) | PDF toolkit |
 | Kiwix | local only (`:8089`) | Offline Wikipedia/library |
 | Uptime Kuma / Portainer / Homepage | local only | Monitoring / Docker UI / dashboard |
 

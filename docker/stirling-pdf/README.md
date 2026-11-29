@@ -1,6 +1,6 @@
-# Stirling PDF (Local Only)
+# Stirling PDF
 
-Stirling PDF is deployed as a local-only Docker service (no Cloudflare subdomain).
+Stirling PDF is public at `https://stirling.gmojsoski.com` (Cloudflare tunnel + Caddy, since 2026-11-29) and on the LAN at `:8095`. Login is on; uploads over 100 MB only work on the LAN (Cloudflare limit).
 
 ## Access
 

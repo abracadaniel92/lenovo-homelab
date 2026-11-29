@@ -19,7 +19,7 @@ locked to one site. Stirling updates on the server never need an app rebuild.
 |---|---|
 | Stirling version | 3.3.0 (`stirlingtools/stirling-pdf:latest`) |
 | LAN URL | `http://192.168.1.97:8095` (plain HTTP) |
-| Public URL | not set up yet, will be `https://<subdomain>.gmojsoski.com` via Cloudflare tunnel + Caddy |
+| Public URL | `https://stirling.gmojsoski.com` (live since 2026-11-29) |
 | Login | on (`enableLogin: true`), lockout after 5 wrong tries |
 | 2FA | TOTP code exists in 3.3.0 (`MfaService`, `TotpService`); per-user setting, not yet confirmed in the UI |
 | Health probe | `GET /api/v1/info/status` returns 200 without login |
@@ -29,7 +29,7 @@ locked to one site. Stirling updates on the server never need an app rebuild.
 
 1. Log in, enable 2FA on the account, log out and back in to confirm the code
    is asked for.
-2. Add the public route: tunnel hostname in the live `~/.cloudflared/config.yml`,
+2. DONE 2026-11-29. Add the public route: tunnel hostname in the live `~/.cloudflared/config.yml`,
    a `handle` block in the right `docker/caddy/config.d/` snippet, restart
    caddy then cloudflared, run `./scripts/verify-services.sh`. Update the
    README service table and `port-map.md`, and the "Local Only" wording in
