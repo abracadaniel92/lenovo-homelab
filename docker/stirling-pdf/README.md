@@ -25,3 +25,7 @@ docker compose up -d
 docker compose logs -f
 docker compose down
 ```
+
+## iOS app
+
+Planned wrapper app (home/away switch, Face ID, via LiveContainer): see [ios-app-plan.md](ios-app-plan.md).
