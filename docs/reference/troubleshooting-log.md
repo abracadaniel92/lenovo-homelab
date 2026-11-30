@@ -27,6 +27,16 @@ This is lemongrab's log. The other devices keep their own in their folders:
 **Use:** from the VPN, `ssh -p 223 -N -L 3391:10.77.0.11:3389 goce@10.8.0.1`,
 then RDP to `localhost:3391`.
 
+**Internet: tried, then removed (owner's choice, XP stays offline).** IE could
+not open anything because `hostonly` has no forward. Briefly added a second NIC
+on the libvirt `default` NAT network with an nwfilter dropping all private
+ranges (LAN blocked), then removed it again: NIC detached, filter undefined,
+`default` stopped and autostart off. Software goes in as ISOs from the host
+instead, e.g. `genisoimage -J -r -o /home/vms/iso/x.iso <files>` then
+`virsh change-media winxp hdb /home/vms/iso/x.iso --update --live --config`.
+IE on XP cannot do TLS 1.2+ anyway; Supermium (32-bit) is the browser if ever needed.
+`/home/vms/iso/supermium.iso` (v150-r3) is still in the CD drive.
+
 **Gotchas:** XP Home has no RDP server (Professional only). XP refuses RDP for
 accounts with a blank password. XP RDP has no NLA; modern mstsc warns about the
 certificate, accept it.
