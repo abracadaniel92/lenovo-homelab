@@ -17,7 +17,10 @@ This is lemongrab's log. The other devices keep their own in their folders:
 **Change (host only):**
 - DHCP reservation: `virsh net-update hostonly add ip-dhcp-host
   "<host mac='52:54:00:9a:a1:71' name='winxp' ip='10.77.0.11'/>" --live --config`.
-  XP picks it up on `ipconfig /renew` (it first leased 10.77.0.157).
+  XP had leased 10.77.0.157 during setup; plain `ipconfig /renew` failed
+  ("Access is denied", dnsmasq NAKs the old address), `/release` then `/renew` worked.
+- In XP (typed from the host with `virsh send-key`): fDenyTSConnections=0,
+  `netsh firewall set service remotedesktop enable`. Verified: `nc -zv 10.77.0.11 3389` from lemongrab.
 - `~/.ssh/authorized_keys` work-pc line: added `permitopen="10.77.0.11:3389"`
   next to win11's. Backup: `authorized_keys.bak-20261130`.
 
