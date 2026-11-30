@@ -39,7 +39,9 @@ IE on XP cannot do TLS 1.2+ anyway; Supermium (32-bit) is the browser if ever ne
 nupkg, sha256 5158D1E9... matches its VERIFICATION.txt) needs the DirectX 9 d3dx
 DLLs: `/home/vms/iso/winamp-directx.iso` = Winamp + `directx_Jun2010_redist.exe`
 (download.microsoft.com, Authenticode signer Microsoft Corporation) unpacked with
-`7z x`; run `DirectX\\DXSETUP.exe` first, then Winamp.
+`7z x`; run `DirectX\DXSETUP.exe` first, then Winamp. "Bad sound driver": the VM had
+no sound device; added AC97 (`virt-xml winxp --add-device --sound model=ac97`,
+XP has the driver built in; needs full power-off). Sound plays via RDP on the client.
 
 **Gotchas:** XP Home has no RDP server (Professional only). XP refuses RDP for
 accounts with a blank password. XP RDP has no NLA; modern mstsc warns about the
