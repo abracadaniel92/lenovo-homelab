@@ -35,7 +35,8 @@ ranges (LAN blocked), then removed it again: NIC detached, filter undefined,
 instead, e.g. `genisoimage -J -r -o /home/vms/iso/x.iso <files>` then
 `virsh change-media winxp hdb /home/vms/iso/x.iso --update --live --config`.
 IE on XP cannot do TLS 1.2+ anyway; Supermium (32-bit) is the browser if ever needed.
-`/home/vms/iso/supermium.iso` (v150-r3) is still in the CD drive.
+`/home/vms/iso/supermium.iso` (v150-r3) kept. Winamp 5.666 full (from the Chocolatey
+nupkg, sha256 5158D1E9... matches its VERIFICATION.txt) on `/home/vms/iso/winamp.iso`, now in the CD drive.
 
 **Gotchas:** XP Home has no RDP server (Professional only). XP refuses RDP for
 accounts with a blank password. XP RDP has no NLA; modern mstsc warns about the
