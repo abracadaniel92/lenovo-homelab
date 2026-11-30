@@ -5,6 +5,29 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-11-30] Windows XP VM: remote RDP via the hostonly network
+
+**Why:** owner installed a `winxp` VM in Cockpit and wants remote access like
+`win11` (see 2026-11-04 entry).
+
+**VM (built by owner in Cockpit):** 2 GB RAM, 1 vCPU, i440fx, IDE disk
+`/home/vms/winxp.qcow2`, ISO `/home/vms/iso/winxp.iso`, single NIC rtl8139 on
+`hostonly` (no LAN, no internet), MAC 52:54:00:9a:a1:71.
+
+**Change (host only):**
+- DHCP reservation: `virsh net-update hostonly add ip-dhcp-host
+  "<host mac='52:54:00:9a:a1:71' name='winxp' ip='10.77.0.11'/>" --live --config`.
+  XP picks it up on `ipconfig /renew` (it first leased 10.77.0.157).
+- `~/.ssh/authorized_keys` work-pc line: added `permitopen="10.77.0.11:3389"`
+  next to win11's. Backup: `authorized_keys.bak-20261130`.
+
+**Use:** from the VPN, `ssh -p 223 -N -L 3391:10.77.0.11:3389 goce@10.8.0.1`,
+then RDP to `localhost:3391`.
+
+**Gotchas:** XP Home has no RDP server (Professional only). XP refuses RDP for
+accounts with a blank password. XP RDP has no NLA; modern mstsc warns about the
+certificate, accept it.
+
 ## [2026-11-29] Stirling PDF made public at stirling.gmojsoski.com
 
 **Why:** owner wants it reachable away from home (planned iOS wrapper app,
