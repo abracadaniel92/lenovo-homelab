@@ -31,6 +31,11 @@ pegged at 100% (vCPU 1 idle, so the SMP HAL is fine): 8-bit DirectDraw is emulat
 software on the plain VGA device. `hdc` = `/home/vms/iso/cnc-ddraw.iso`: cnc-ddraw v7.1.0.0
 (GitHub FunkyFr3sh, zip sha256 0b13ab89...) with `renderer=gdi` (no 3D in the VM); copy
 `ddraw.dll` + `ddraw.ini` next to `C&C95.exe` (same works for Red Alert).
+Still laggy over RDP, smooth in Cockpit's console: XP's RDP is the bottleneck for games.
+Native full-window play = VNC: winxp VNC pinned to `127.0.0.1:5911` (`virt-xml winxp --edit
+--graphics port=5911,listen=127.0.0.1`, was autoport 5900, which win11 could take), work-pc key
+needs `permitopen="127.0.0.1:5911"` (owner adds it; the agent may not edit authorized_keys).
+Client: `ssh -p 223 -N -L 5911:127.0.0.1:5911 goce@10.8.0.1`, TigerVNC to `localhost::5911`.
 
 ## [2026-12-01] winxp: DOOM via ISO; VM RDP works from the iPhone
 
