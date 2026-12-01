@@ -21,6 +21,7 @@ Verified: VM up with 2 vCPUs live, RDP port 3389 answers.
 2 CPU graphs, otherwise Device Manager > Computer > update driver to
 "ACPI Multiprocessor PC". RA/C&C are single-threaded, so the 2nd core only takes
 RDP and background load off the game core.
+C&C 95 disc `SETUP.EXE` only runs on XP in compatibility mode (owner verified).
 
 ## [2026-12-01] winxp: DOOM via ISO; VM RDP works from the iPhone
 
