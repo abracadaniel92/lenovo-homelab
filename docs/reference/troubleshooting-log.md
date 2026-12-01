@@ -22,6 +22,10 @@ Verified: VM up with 2 vCPUs live, RDP port 3389 answers.
 "ACPI Multiprocessor PC". RA/C&C are single-threaded, so the 2nd core only takes
 RDP and background load off the game core.
 C&C 95 disc `SETUP.EXE` only runs on XP in compatibility mode (owner verified).
+The patch `cc95v106c_r3_u6.exe` needs .NET 2.0. Microsoft's NetFx20SP2_x86.exe URL is 404
+now; used .NET 3.5 SP1 full `dotnetfx35.exe` (includes 2.0 SP2, sha256 0582515b...,
+cert chain Microsoft Code Signing PCA). `hdc` now = `/home/vms/iso/cnc-patch-netfx.iso`
+(.NET + patch), swapped live.
 
 ## [2026-12-01] winxp: DOOM via ISO; VM RDP works from the iPhone
 
