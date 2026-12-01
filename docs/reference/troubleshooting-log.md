@@ -5,6 +5,23 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-01] winxp: 2 vCPUs, second CD drive for Command & Conquer
+
+**Why:** Red Alert stuttered on 1 vCPU; next game is C&C 95.
+
+**Change (host only):** `virsh setvcpus winxp 2 --maximum --config` + `--config`
+(max was 1, so it needs a full power-off; `virsh shutdown` stalls on XP's "other
+people are logged on" dialog while an RDP session is open, answered with
+`virsh send-key winxp KEY_Y`). `hdb` = `CNC95_GDI.iso` (Nod disc beside it), new IDE
+CD `hdc` = `cnc-patch.iso` (`virt-xml winxp --add-device --disk ...,device=cdrom,bus=ide,target.dev=hdc`),
+so game disc and patch are both inserted. RA discs `CD1_ALLIES`/`CD2_Soviet` stay in `/home/vms/iso/`.
+Verified: VM up with 2 vCPUs live, RDP port 3389 answers.
+
+**Gotcha:** XP installed on 1 CPU uses the uniprocessor HAL; Task Manager must show
+2 CPU graphs, otherwise Device Manager > Computer > update driver to
+"ACPI Multiprocessor PC". RA/C&C are single-threaded, so the 2nd core only takes
+RDP and background load off the game core.
+
 ## [2026-12-01] winxp: DOOM via ISO; VM RDP works from the iPhone
 
 **DOOM (host only):** `/home/vms/iso/doom.iso` (inserted as `hdb`, replacing
