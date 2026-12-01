@@ -26,6 +26,11 @@ The patch `cc95v106c_r3_u6.exe` needs .NET 2.0. Microsoft's NetFx20SP2_x86.exe U
 now; used .NET 3.5 SP1 full `dotnetfx35.exe` (includes 2.0 SP2, sha256 0582515b...,
 cert chain Microsoft Code Signing PCA). `hdc` now = `/home/vms/iso/cnc-patch-netfx.iso`
 (.NET + patch), swapped live.
+The 1.06c shortcut asks for internet; run `C&C95.exe` directly. Game lagged with vCPU 0
+pegged at 100% (vCPU 1 idle, so the SMP HAL is fine): 8-bit DirectDraw is emulated in
+software on the plain VGA device. `hdc` = `/home/vms/iso/cnc-ddraw.iso`: cnc-ddraw v7.1.0.0
+(GitHub FunkyFr3sh, zip sha256 0b13ab89...) with `renderer=gdi` (no 3D in the VM); copy
+`ddraw.dll` + `ddraw.ini` next to `C&C95.exe` (same works for Red Alert).
 
 ## [2026-12-01] winxp: DOOM via ISO; VM RDP works from the iPhone
 
