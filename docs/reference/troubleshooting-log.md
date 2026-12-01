@@ -5,6 +5,21 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-01] winxp: DOOM via ISO; VM RDP works from the iPhone
+
+**DOOM (host only):** `/home/vms/iso/doom.iso` (inserted as `hdb`, replacing
+winamp-directx.iso) = Chocolate Doom 2.3.0 win32 (last SDL 1.2 build, so it runs on XP;
+chocolate-doom.org) + shareware `DOOM1.WAD` from Debian non-free `doom-wad-shareware`
+1.9.fixed-5 (.deb SHA256 matches the trixie Packages index; WAD md5
+f0cefca49926d00903cf57551d901abe = v1.9 shareware). `INSTALL.BAT` on the ISO copies to
+`C:\DOOM` and puts `PLAY DOOM.bat` on the All Users desktop. libguestfs is not
+installed, so files can't be written into the qcow2 offline; the ISO route is it.
+
+**Phone access (no server change):** WireGuard on mobile data + Termius local port
+forward (host `10.8.0.1:223`, Termius key, unrestricted in `authorized_keys`) to
+`10.77.0.11:3389` / `10.77.0.10:3389`, then the iOS RDP app to `localhost:<port>`.
+Verified by owner on winxp. If iOS suspends Termius, enable its keep-alive-in-background.
+
 ## [2026-11-30] Windows XP VM: remote RDP via the hostonly network
 
 **Why:** owner installed a `winxp` VM in Cockpit and wants remote access like
