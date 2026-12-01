@@ -36,6 +36,9 @@ Native full-window play = VNC: winxp VNC pinned to `127.0.0.1:5911` (`virt-xml w
 --graphics port=5911,listen=127.0.0.1`, was autoport 5900, which win11 could take), work-pc key
 needs `permitopen="127.0.0.1:5911"` (owner adds it; the agent may not edit authorized_keys).
 Client: `ssh -p 223 -N -L 5911:127.0.0.1:5911 goce@10.8.0.1`, TigerVNC to `localhost::5911`.
+Owner prefers virt-viewer on lemongrab's own xrdp desktop (`sudo apt install virt-viewer`,
+`virt-viewer -c qemu:///system winxp`), smooth, so the VNC tunnel above is optional.
+Drives now: `hdb` = C&C GDI, `hdc` = RA `CD1_ALLIES` (RA asked for its CD after the swap).
 
 ## [2026-12-01] winxp: DOOM via ISO; VM RDP works from the iPhone
 
