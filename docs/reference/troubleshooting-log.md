@@ -39,6 +39,14 @@ Client: `ssh -p 223 -N -L 5911:127.0.0.1:5911 goce@10.8.0.1`, TigerVNC to `local
 Owner prefers virt-viewer on lemongrab's own xrdp desktop (`sudo apt install virt-viewer`,
 `virt-viewer -c qemu:///system winxp`), smooth, so the VNC tunnel above is optional.
 Drives now: `hdb` = C&C GDI, `hdc` = RA `CD1_ALLIES` (RA asked for its CD after the swap).
+Discs stay inserted (owner's choice). C&C start speed: copy the GDI disc's `*.MIX` into the
+game folder (GDI-specific GENERAL/MOVIES.MIX). Blur = 800x600 XP stretched by the viewer.
+
+**Open:** sharp 2x scaling needs XP above 800x600, i.e. the unofficial VBEMP display driver
+(not done, owner to decide). VNC port 5911 applies after the next full power-off; the work-pc
+`permitopen="127.0.0.1:5911"` was not added (not needed with virt-viewer). Next freeware
+candidates: Tiberian Sun + Firestorm (CnCNet), Tyrian 2000, Freedoom, Cave Story,
+ScummVM freeware adventures, TES Arena/Daggerfall.
 
 ## [2026-12-01] winxp: DOOM via ISO; VM RDP works from the iPhone
 
