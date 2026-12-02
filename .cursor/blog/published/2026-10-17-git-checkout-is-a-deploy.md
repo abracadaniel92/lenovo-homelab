@@ -24,4 +24,4 @@
 
 **Priority:** next (target: publish by end of October 2026)
 
-**Published:**
+**Published:** https://gmojsoski.com/blog/git-checkout-deleted-pi-dns-config (2026-12-02, dated 2026-11-05)

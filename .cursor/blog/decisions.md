@@ -5,6 +5,8 @@ candidate.
 
 | Date | Outcome | Candidate | Note or reason |
 |------|---------|-----------|----------------|
+| 2026-12-02 | Redated | portfolio-to-cloudflare-workers | 2026-11-12 -> 2026-11-19 so it no longer shares a date with the VM post |
+| 2026-12-02 | Published | git-checkout-is-a-deploy | Live as /blog/git-checkout-deleted-pi-dns-config; backdated to 2026-11-05 at owner's request; TIL length, not the planned post |
 | 2026-12-02 | Published | cal-booking-slots-and-the-year-1601 | Live as /blog/cal-com-booking-slots-outlook-1601-timezones; dated 2026-12-02 |
 | 2026-11-18 | Approved (soon) | crashes-that-were-not-crashes | Post; add the one-week Wi-Fi power-save-off before/after first |
 | 2026-11-18 | Merged | hdd-parking-part-two-usb -> hdd-head-parking | USB half folded into part one as one post (TIL -> post); part one draft in portfolio_v2 covers only the SATA half |
