@@ -6,6 +6,7 @@ evidence.
 
 | Date | Outcome | File changed | What changed, or why rejected |
 |------|---------|---------------|-------------------------------|
+| 2026-12-02 | Applied | `blog-review/SKILL.md` | No "written with AI help" line in posts; `git fetch` portfolio_v2 before listing drafts. |
 | 2026-11-18 | Applied | `CLAUDE.md`, `update-homelab-service/SKILL.md`, `troubleshoot-service-down/SKILL.md` | Verify the URL people actually use (booking page, share link), not the root; a login redirect only proves the app is up. |
 | 2026-11-18 | Applied | `CLAUDE.md` | Live portfolio is Cloudflare Workers (`my-portfolio`); `update-portfolio.sh` only refreshes the `/srv/site` fallback. |
 | 2026-11-18 | Applied | `terra/README.md`, `scripts/fix-hdd-head-parking.sh` | USB disks ignore `/etc/hdparm.conf` APM: use a udev rule on the serial; verify after a cold power cycle. |

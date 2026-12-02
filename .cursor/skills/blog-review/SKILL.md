@@ -12,8 +12,9 @@ where the owner decides. Same shape as `lesson-review`.
 
 1. **List the queue.** Read every file in `.cursor/blog/pending/` (ignore `.gitkeep`). One line
    each: date, slug, title. Point out candidates that overlap (same incident, or the same idea
-   from two angles) so the owner can merge them. Also grep the published and draft posts in
-   the `portfolio_v2` repo (`blog/*.md`, `blog/drafts/*.md`) for each candidate's key terms. A
+   from two angles) so the owner can merge them. Also `git fetch` and pull `portfolio_v2`
+   first (this clone can lag other machines), then grep its published and draft posts
+   (`blog/*.md`, `blog/drafts/*.md`) for each candidate's key terms. A
    candidate already told there is not new: say which post and how much it covers (whole
    story, one paragraph, or a link-worthy mention) before asking.
 
@@ -48,8 +49,8 @@ where the owner decides. Same shape as `lesson-review`.
 ## Writing a post (only when asked)
 
 Draft from the candidate's linked log entries. Facts come from the logs, not from memory; mark
-anything not in a log as unverified and ask. Put a short note under the title that it was
-written with AI help and reviewed by the author. Run the **Public check** again on the draft.
+anything not in a log as unverified and ask. No "written with AI help" line (owner's rule,
+2026-12-02). Run the **Public check** again on the draft.
 The post goes to the `portfolio_v2` repo, not here.
 
 ## Output style
