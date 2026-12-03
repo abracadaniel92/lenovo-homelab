@@ -5,6 +5,31 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-03] Crypto inventory: RSA vs EC, post-quantum status (no change)
+
+**Question:** do we use RSA or EC, and are they "getting broken by AI"? AI isn't
+breaking the math; the real future risk is quantum (Shor), mainly
+"harvest now, decrypt later" on recorded traffic.
+
+**Found on lemongrab (checked live):**
+- SSH: login keys all Ed25519 (`~/.ssh/id_ed25519`, 3 in `authorized_keys`).
+  Host keys: RSA, ECDSA, Ed25519 (Debian defaults; RSA likely unused).
+  OpenSSH 10.0p2 offers `mlkem768x25519-sha256` (post-quantum hybrid, default KEX).
+- gmojsoski.com: Cloudflare edge cert is EC; Cloudflare does hybrid PQ TLS.
+- WireGuard `wg0`: Curve25519 only. PSK use not checked (`wg show` needs sudo).
+- restic / rclone crypt: symmetric, not affected.
+
+**Open:** WireGuard pre-shared keys (PSK) for quantum resistance. Owner deferred
+("not right now", 2026-12-03). Plan: check `sudo wg show wg0 preshared-keys`;
+for each peer showing `(none)` (Terra, phone): `wg genpsk`, add `PresharedKey =`
+to that peer's block in lemongrab's `/etc/wireguard/wg0.conf` AND the client's
+`[Peer]` (Terra `/etc/wireguard/wg0.conf`; phone in the WireGuard app), restart
+both ends, verify handshake + a restic run. The repo is PUBLIC: never put the PSK
+in `terra/wg0.conf`; load it from a root-only file like the private key
+(`PostUp = wg set %i peer <pub> preshared-key /etc/wireguard/psk`).
+SSH to the Terra rides wg0: change the Terra's side first (the session drops),
+then lemongrab's, and the tunnel comes back. Optional extra: drop the RSA SSH host key.
+
 ## [2026-12-01] winxp: 2 vCPUs, second CD drive for Command & Conquer
 
 **Why:** Red Alert stuttered on 1 vCPU; next game is C&C 95.
