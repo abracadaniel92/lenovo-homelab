@@ -37,6 +37,7 @@ Quick lookup & technical detail:
 - [lab-commands.md](reference/lab-commands.md) — `lab-make` cheat sheet (Makefile shortcuts)
 - [troubleshooting.md](reference/troubleshooting.md) — common-issue runbook & maintenance
 - [troubleshooting-log.md](reference/troubleshooting-log.md) — chronological incident & change log
+- [decisions.md](reference/decisions.md): settled choices, why, and what would reopen each (checked by the weekly review)
 - [troubleshooting-log-guidelines.md](reference/troubleshooting-log-guidelines.md) — how/what to log
 - [health-check-status.md](reference/health-check-status.md) — health check configuration status
 - [lan-and-vpn-service-urls.md](reference/lan-and-vpn-service-urls.md) — LAN/VPN service URL cheat sheet
