@@ -39,6 +39,10 @@ pulls the pinned tag (same version, possibly a newer build of it).
 
 **Follow-up (owner):** install the Renovate GitHub app on this repo only.
 Until it runs, update-check.sh no longer flags these 11 (pinned tags don't move).
+**Same day:** app installed by the owner; no Renovate PR or dashboard issue
+yet at end of session. If none appears within a day, check the app's repo
+access on GitHub. Apply-first-merge-second order for its PRs:
+`.cursor/proposals/pending/2026-12-05-update-skill-renovate-pr-order.md`.
 **Gotcha:** a Renovate PR only changes the repo copy. For the 5 stacks that
 run from `/home/docker-projects/`, apply the bump to the live compose file too
 (`update-homelab-service` skill), then `mirror-live-compose.sh`.
