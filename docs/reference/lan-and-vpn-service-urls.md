@@ -1,5 +1,7 @@
 # 📡 LAN & VPN — quick links
 
+Last checked: never (verify against live, then set the date; the weekly review flags this line when it is older than 90 days)
+
 > Swap **`192.168.1.97`** for your ThinkCentre’s LAN IP when needed.
 
 ---

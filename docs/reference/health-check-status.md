@@ -1,5 +1,7 @@
 # Health Check Configuration Status
 
+Last checked: never (verify against live, then set the date; the weekly review flags this line when it is older than 90 days)
+
 ## ✅ Configuration Summary
 
 The health check system runs **every hour** (changed from 3 minutes).

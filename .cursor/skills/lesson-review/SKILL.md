@@ -47,12 +47,12 @@ applies only the ones the user approves.
 4. **On rejection:**
    - Ask for a short reason. Don't guess one: the reason is what stops the idea from coming
      back without new evidence.
-   - Add one row to `decisions.md`: date, "Rejected", the file it would have touched, the
+   - Add one row to `.cursor/proposals/decisions.md`: date, "Rejected", the file it would have touched, the
      reason.
    - `git mv` the proposal to `rejected/`.
 
 5. **Sweep.** After the queue is clear (or when asked), look across `applied/` and
-   `decisions.md` and report suggestions, not changes:
+   `.cursor/proposals/decisions.md` and report suggestions, not changes:
    - **Repeated lessons.** The same point in two or more skills' proposals is a candidate for
      `CLAUDE.md` or `homelab-governance.mdc` instead of scattered `SKILL.md` notes. Promotion
      gate (from stiki): suggest it only if it recurred AND would change a decision the agent

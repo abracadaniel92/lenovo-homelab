@@ -1,5 +1,7 @@
 # Infrastructure Summary - January 2026
 
+Last checked: never (verify against live, then set the date; the weekly review flags this line when it is older than 90 days)
+
 Quick reference for the home lab infrastructure (ThinkCentre + Raspberry Pi 4).
 
 ## Home Lab Architecture

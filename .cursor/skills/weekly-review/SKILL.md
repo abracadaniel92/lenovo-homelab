@@ -75,11 +75,23 @@ carry a `**Reverse if:**` line in their log entry, stating what would reopen the
 rg -n '^\*\*Reverse if:\*\*' "$LOG"
 ```
 
+On lemongrab also read the **Reverse if** column of `docs/reference/decisions.md` (the
+settled-decisions table, since 2026-12-05). Rows marked *(proposed)* have a condition the
+owner hasn't confirmed: ask about one or two per review, never all at once.
+
 For each, check whether the condition is now true (e.g. "Jellyfin 12 has been out 3 months
 and plugins support it"). Report only the ones that have triggered or that you can't check;
 the owner decides whether to reopen.
 
 ## 5. Drift (quick)
+
+Stale reference pages: each page that describes live state carries a `Last checked:` line.
+Flag any that says `never` or a date older than 90 days, and offer to verify ONE against
+live this week (then set its date):
+
+```bash
+rg -n '^Last checked:' docs/reference/
+```
 
 On every machine:
 

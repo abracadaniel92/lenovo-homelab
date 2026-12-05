@@ -1,5 +1,7 @@
 # Lenovo Homelab Infrastructure Diagram
 
+Last checked: never (verify against live, then set the date; the weekly review flags this line when it is older than 90 days)
+
 > [!NOTE]
 > This diagram represents the complete infrastructure as of January 2026, including all services, network topology, monitoring, and backup systems.
 

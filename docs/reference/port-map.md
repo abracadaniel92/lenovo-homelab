@@ -1,5 +1,7 @@
 # Port map (host ports)
 
+Last checked: never (verify against live, then set the date; the weekly review flags this line when it is older than 90 days)
+
 Single source of truth for which service uses which host port. Check this (and run `sudo ss -tulpn`) before assigning a new port. Preferred range: **8000–8100**.
 
 | Port  | Service           | Domain / note                    |
