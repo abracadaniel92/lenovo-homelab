@@ -5,7 +5,7 @@ name: freshrss
 
 services:
   freshrss:
-    image: freshrss/freshrss:latest
+    image: freshrss/freshrss:1.31.0
     container_name: freshrss
     restart: unless-stopped
     ports:

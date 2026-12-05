@@ -1,6 +1,6 @@
 services:
   mosquitto:
-    image: eclipse-mosquitto:latest
+    image: eclipse-mosquitto:2.1.4-alpine
     container_name: mosquitto
     restart: unless-stopped
     profiles:

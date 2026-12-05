@@ -5,6 +5,44 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-05] 11 `:latest` images pinned to their running versions; Renovate config fixed
+
+**Why:** idea taken from khuedoan/homelab (every version pinned, Renovate proposes
+bumps). 11 running containers used `:latest`, so their updates were never
+reviewed and a pull could jump a major version (Jellyfin 12, log 2026-09-27).
+
+**Change (compose files only, no container restarted):** each image pinned to
+the version it runs now, read from the image's version label or the binary
+(`--version`); Mosquitto by matching the `:latest` digest on Docker Hub.
+
+| Image | Pinned to | Live file |
+|---|---|---|
+| caddy | 2.11.9 | repo (`/opt/homelab/docker/caddy`) |
+| cloudflare/cloudflared | 2026.11.2 | `/home/docker-projects/cloudflared` + repo |
+| freshrss/freshrss | 1.31.0 | repo |
+| ghcr.io/gethomepage/homepage | v2.8.0 | `/home/docker-projects/homepage` + repo |
+| ghcr.io/kiwix/kiwix-serve | 3.8.2 | repo |
+| ghcr.io/linkwarden/linkwarden | v2.17.0 | `/home/docker-projects/linkwarden` + repo |
+| mattermost/mattermost-team-edition | 12.1.1 | repo |
+| eclipse-mosquitto | 2.1.4-alpine (same digest as `:latest`) | `/home/docker-projects/mosquitto` + repo |
+| outlinewiki/outline | 1.13.0 | repo |
+| portainer/portainer-ce | 2.45.4 | `/home/docker-projects/portainer` + repo |
+| stirlingtools/stirling-pdf | 3.3.0 | repo |
+
+Not touched: `docker/{beszel,ntfy,kitchenowl}` (stacks not running, see known
+drift). `renovate.json`: `config:base` (deprecated) → `config:recommended`,
+minor/patch grouped into one PR per stack, majors kept separate.
+
+**Verification:** `docker compose config -q` passes for all 11 stacks.
+Containers keep running their current images; the next `docker compose up -d`
+pulls the pinned tag (same version, possibly a newer build of it).
+
+**Follow-up (owner):** install the Renovate GitHub app on this repo only.
+Until it runs, update-check.sh no longer flags these 11 (pinned tags don't move).
+**Gotcha:** a Renovate PR only changes the repo copy. For the 5 stacks that
+run from `/home/docker-projects/`, apply the bump to the live compose file too
+(`update-homelab-service` skill), then `mirror-live-compose.sh`.
+
 ## [2026-12-03] Crypto inventory: RSA vs EC, post-quantum status (no change)
 
 **Question:** do we use RSA or EC, and are they "getting broken by AI"? AI isn't

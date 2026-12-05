@@ -2,7 +2,7 @@ version: "3"
 
 services:
   kiwix:
-    image: ghcr.io/kiwix/kiwix-serve:latest
+    image: ghcr.io/kiwix/kiwix-serve:3.8.2
     container_name: kiwix
     restart: unless-stopped
     volumes:

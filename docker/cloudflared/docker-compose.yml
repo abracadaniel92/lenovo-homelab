@@ -4,7 +4,7 @@
 
 services:
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.11.2
     restart: always
     network_mode: host  # Use host network so 127.0.0.1 works
     command: tunnel --config /home/goce/.cloudflared/config.yml run
@@ -18,4 +18,3 @@ services:
         delay: 5s
         max_attempts: 0  # Unlimited restart attempts
         window: 60s
-

@@ -1,19 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:base"
+    "config:recommended"
   ],
   "packageRules": [
     {
-      "matchPackagePatterns": [
-        "*"
+      "description": "One PR per stack for minor/patch bumps; majors stay separate (each needs its own session).",
+      "matchFileNames": [
+        "docker/**"
       ],
       "matchUpdateTypes": [
         "minor",
         "patch"
       ],
-      "groupName": "all non-major dependencies",
-      "groupSlug": "all-minor-patch"
+      "groupName": "{{packageFileDir}}"
     }
   ]
 }
