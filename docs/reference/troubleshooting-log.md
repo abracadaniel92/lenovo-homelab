@@ -5,6 +5,36 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-05] Tunnel config: live is the only writer, repo copy is mirrored
+
+**Symptom:** none visible. The repo `cloudflare/config.yml` had drifted from
+the live `~/.cloudflared/config.yml`: missing `portfolio.gmojsoski.com`,
+`daka-dragan.mk`, `www.daka-dragan.mk`, and still listing `files` and
+`shopping` (already removed live). Both copies were hand-edited separately, as
+the add-service skill says. Idea from the Stiki "one writer per field" rule.
+
+**Change:**
+- Repo `cloudflare/config.yml` synced FROM live (`cp ~/.cloudflared/config.yml
+  cloudflare/config.yml`). Live tunnel untouched, no restart. The file holds
+  paths and hostnames only.
+- `scripts/mirror-live-compose.sh` now also copies the live tunnel config and
+  mirrors the `cloudflared` stack (it ran from `/home/docker-projects/cloudflared`
+  but was missing from STACKS).
+- 8 live compose files (cloudflared, jellyfin, kitchenowl, linkwarden,
+  mosquitto, nginx-vaultwarden, paperless, portainer) had trailing blank lines
+  that the repo's pre-commit hooks strip, so every mirror run showed fake
+  diffs. Stripped them in the live files; `docker compose config -q` passes for
+  all 8, nothing recreated.
+
+**Verification:** `diff ~/.cloudflared/config.yml cloudflare/config.yml` empty;
+`mirror-live-compose.sh` re-run shows no changed compose files.
+
+**Follow-up:** guidance still says to edit both copies by hand. Proposal:
+`.cursor/proposals/pending/2026-12-05-tunnel-config-one-writer.md`.
+**Noticed, not changed:** `~/.cloudflared/cert.pem` and the tunnel credentials
+JSON are mode 644 (readable by any local user). Tightening them needs checking
+which user the cloudflared container reads them as first.
+
 ## [2026-12-05] 11 `:latest` images pinned to their running versions; Renovate config fixed
 
 **Why:** idea taken from khuedoan/homelab (every version pinned, Renovate proposes

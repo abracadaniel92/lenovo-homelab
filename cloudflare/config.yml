@@ -7,7 +7,7 @@ origincert: /home/goce/.cloudflared/cert.pem
 protocol: http2
 
 ingress:
-  # Personal homepage apex + www (routed through Caddy)
+  # Main portfolio site (routed through Caddy)
   - hostname: gmojsoski.com
     service: http://localhost:8080
 
@@ -19,8 +19,6 @@ ingress:
     service: http://localhost:8080
 
   # Gokapi (routed through Caddy)
-  - hostname: files.gmojsoski.com
-    service: http://localhost:8080
 
   # Nextcloud (routed through Caddy)
   - hostname: cloud.gmojsoski.com
@@ -47,8 +45,6 @@ ingress:
     service: http://localhost:8080
 
   # KitchenOwl (routed through Caddy)
-  - hostname: shopping.gmojsoski.com
-    service: http://localhost:8080
 
   # Paperless (routed through Caddy)
   - hostname: paperless.gmojsoski.com
@@ -66,12 +62,23 @@ ingress:
   - hostname: linkwarden.gmojsoski.com
     service: http://localhost:8080
 
+  # Ivana's Portfolio (routed through Caddy)
+  - hostname: portfolio.gmojsoski.com
+    service: http://localhost:8080
+
   # Immich (routed through Caddy)
   - hostname: immich.gmojsoski.com
     service: http://localhost:8080
 
   # FreshRSS (routed through Caddy)
   - hostname: rss.gmojsoski.com
+    service: http://localhost:8080
+
+  # Daka Dragan marketing site (routed through Caddy)
+  - hostname: daka-dragan.mk
+    service: http://localhost:8080
+
+  - hostname: www.daka-dragan.mk
     service: http://localhost:8080
 
   # Cal (scheduling, routed through Caddy)
