@@ -1,5 +1,5 @@
 # Use Python slim image for ARM64
-FROM python:3.11-slim
+FROM python:3.15-slim
 
 # Set working directory
 WORKDIR /app
