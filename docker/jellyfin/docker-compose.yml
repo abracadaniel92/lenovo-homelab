@@ -1,6 +1,6 @@
 services:
   jellyfin:
-    image: jellyfin/jellyfin:10.11  # pinned: 12.x breaks the Bookshelf plugin (Books library) until it ships a 12 build
+    image: jellyfin/jellyfin:12.4  # pinned: 12.x breaks the Bookshelf plugin (Books library) until it ships a 12 build
     container_name: jellyfin
     restart: always
     labels:
