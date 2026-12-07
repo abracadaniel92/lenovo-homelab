@@ -43,7 +43,7 @@ services:
   # No published port on purpose: the feed holds private events, so only
   # containers on calcom-net can reach it.
   ics-cache:
-    image: busybox:1.37.0
+    image: busybox:1.38.0
     container_name: calcom-ics-cache
     restart: unless-stopped
     command: ["httpd", "-f", "-p", "80", "-h", "/www"]
