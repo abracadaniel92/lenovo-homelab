@@ -73,6 +73,11 @@ Until it runs, update-check.sh no longer flags these 11 (pinned tags don't move)
 yet at end of session. If none appears within a day, check the app's repo
 access on GitHub. Apply-first-merge-second order for its PRs:
 `.cursor/proposals/pending/2026-12-05-update-skill-renovate-pr-order.md`.
+**2026-12-07:** still nothing, because the repo was in **silent mode** on
+developer.mend.io (Renovate scanned but created nothing). Switched to Automated PRs
+(require config file on). Dashboard issue #123 and PRs #121/#122 appeared; the rest
+were held by `config:recommended`'s 2 PRs/hour limit, so `renovate.json` now sets
+`prHourlyLimit: 0`. The open PR cap (10) still applies.
 **Gotcha:** a Renovate PR only changes the repo copy. For the 5 stacks that
 run from `/home/docker-projects/`, apply the bump to the live compose file too
 (`update-homelab-service` skill), then `mirror-live-compose.sh`.

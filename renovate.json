@@ -3,6 +3,7 @@
   "extends": [
     "config:recommended"
   ],
+  "prHourlyLimit": 0,
   "packageRules": [
     {
       "description": "One PR per stack for minor/patch bumps; majors stay separate (each needs its own session).",
