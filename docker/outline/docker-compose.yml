@@ -52,7 +52,7 @@ services:
       - outline-net
 
   outline-postgres:
-    image: postgres:15-alpine
+    image: postgres:19-alpine
     container_name: outline-postgres
     restart: unless-stopped
     profiles:

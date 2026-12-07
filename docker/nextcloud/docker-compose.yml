@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16
+    image: postgres:19
     container_name: nextcloud-postgres
     restart: always
     mem_limit: 2g
