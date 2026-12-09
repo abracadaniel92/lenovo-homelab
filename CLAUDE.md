@@ -166,7 +166,6 @@ before diagnosing anything; your incident may already be documented.
 - `docker/` still has dirs for stacks that no longer run: `beszel`,
   `scrutiny`, `ntfy` (rolled back 2026-07-28), `kitchenowl` (removed
   2026-07-28), `clawdbot`. `docker ps` is the truth for what runs.
-- `scripts/backup-all-critical.sh` still lists `kitchenowl` in `SERVICES`.
 - The `restart services/` directory has a space in its name — quote paths.
 
 ## Non-negotiable habits
