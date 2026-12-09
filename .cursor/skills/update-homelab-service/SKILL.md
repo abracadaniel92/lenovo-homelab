@@ -16,7 +16,15 @@ Watchtower was removed on 2026-09-25 and nothing replaced it on purpose: every u
 - A breaking-change major version bump is involved (read release notes first)
 - The service is **infrastructure-critical** (Caddy, cloudflared, Pi-hole, Portainer) — these should never be auto-updated; always manual + immediate verification
 
-The weekly check cannot tell a patch from a major jump (Jellyfin `:latest` moved 10.x → 12.x), and it never sees newer releases of pinned tags. Check release notes before every pull.
+The weekly check cannot tell a patch from a major jump (Jellyfin `:latest` moved 10.x → 12.x), and it never sees newer releases of pinned tags; Renovate PRs cover those (since 2026-12-05, see below). Check release notes before every pull.
+
+### Updates proposed by Renovate
+
+A Renovate PR is a proposal, not a deploy. Never leave a bump in the repo that isn't running.
+
+1. Run the workflow below with the PR's tag as the target. A major bump gets its own session (Postgres majors are blocked in `renovate.json`; do them by hand with a dump/restore).
+2. Before bumping, check the running version (`docker exec <ctr> <app> --version` or the image label): a container started from `:latest` can already be newer than the PR's tag.
+3. On lemongrab: commit to `main` (live-path stacks: after `scripts/mirror-live-compose.sh`), push, then close the PR with a comment ("applied directly on main"). Do not merge and `git pull` there: a pull is a deploy.
 
 Docker Hub allows 100 anonymous requests per hour per IP. Since 2026-11-18 the daemon pulls Docker Hub images through `mirror.gcr.io` (`registry-mirrors` in `/etc/docker/daemon.json`), so normal `docker pull` / `docker compose pull` no longer burns that quota; no retagging needed. `update-check.sh` still queries Docker Hub directly (~15-30 requests per run), so run it once, not repeatedly. If Compose says a service is `Running` after a pull, use `up -d --force-recreate <svc>`.
 
@@ -52,7 +60,7 @@ docker inspect <container-name> --format '{{ index .Config.Labels "com.docker.co
 Common live locations on this homelab:
 - `/home/docker-projects/<service>/` (about half; `/mnt/ssd/docker-projects` is a symlink to it)
 - `/home/apps/nextcloud`
-- the repo's `docker/<service>/` (caddy, cloudflared and a few others)
+- the repo's `docker/<service>/` via `/opt/homelab/docker/` (caddy, outline, mattermost, calcom, immich, stirling-pdf and others)
 
 After updating a stack under `/home/docker-projects/`, run `scripts/mirror-live-compose.sh` so the repo copy matches.
 
@@ -100,7 +108,7 @@ From the LIVE directory identified in step 2:
 
 ```bash
 cd <live-directory>
-docker compose pull              # pulls new images for all services in this compose file
+docker compose pull <service>    # only the service you are updating
 ```
 
 Before `up -d`, read the version of the image you just pulled (`docker image inspect <image> --format '{{index .Config.Labels "org.opencontainers.image.version"}}'`, or run its `--version`). That, not GitHub's "latest release", is what will run. If it is a new major version, stop and read that version's upgrade notes first.
@@ -112,10 +120,10 @@ If the compose file pins a tag (`image: app:1.2.3`), bump the tag in the file FI
 ## 7. Restart with new image
 
 ```bash
-docker compose up -d
+docker compose up -d --no-deps <service>
 ```
 
-This recreates only the containers whose images changed. Not always: if `up -d` says `Running` and the version did not change, use `docker compose up -d --force-recreate --no-deps <service>`. Check the version after, don't trust the `up` output. Existing volumes and networks are preserved.
+Name the service and use `--no-deps`: other services in the same file may have drifted from their pins (Outline's app ran `:latest` while the file pinned `1.13.0`), and a bare `up -d` would recreate them too. If it says `Running` and the version did not change, add `--force-recreate`. Check the version after, don't trust the `up` output. Existing volumes and networks are preserved.
 
 For services with a **dependent stack** (DB + app, or app + reverse-proxy sidecar): check `depends_on` in the compose file to confirm restart order is sane.
 
@@ -141,8 +149,8 @@ For **media servers** (Jellyfin, Plex, Navidrome): test mobile streaming after t
 For **infrastructure** (Caddy, cloudflared): confirm ALL public subdomains still resolve before walking away. Restart sequence if needed:
 
 ```bash
-cd docker/caddy && docker compose restart caddy
-cd ../cloudflared && docker compose restart
+cd /opt/homelab/docker/caddy && docker compose restart caddy
+cd /home/docker-projects/cloudflared && docker compose restart
 ```
 
 ## 9. Log if non-routine
@@ -158,7 +166,7 @@ Routine updates that just worked don't need a log entry. Use the `log-troublesho
 
 - NEVER run `docker compose down` followed by `up -d` on a stateful service unless the user explicitly asks — it briefly drops connections and is unnecessary for image updates.
 - NEVER `docker volume rm` or `docker compose down -v` on a stateful service.
-- NEVER update unrelated services in the same session (surgical rule from `homelab-governance.mdc`). One service per update workflow.
+- One service at a time (surgical rule from `homelab-governance.mdc`): finish and verify one before starting the next. Never bundle unrelated services into one pull or `up -d`.
 - For Caddy/cloudflared/Pi-hole: **always** verify external connectivity within 2 minutes of restart. If anything is broken, run `restart services/fix-external-access.sh`.
 - If the new version requires a one-off database migration, run it explicitly and watch logs — don't assume `up -d` handles it silently.
 

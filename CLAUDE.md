@@ -91,8 +91,8 @@ The human-readable master for additions is `SERVICE_ADDITION_CHECKLIST.md`.
 - Cloudflare tunnel `service:` URLs are ALWAYS `http://localhost:8080`,
   never `127.0.0.1:8080`.
 - Standard Caddy block: `handle @svc { reverse_proxy http://172.17.0.1:PORT }`.
-- Append-only sacred files: `~/.cloudflared/config.yml` (+ repo
-  `cloudflare/config.yml`), Caddy configs, `scripts/verify-services.sh`
+- Append-only sacred files: `~/.cloudflared/config.yml` (the repo
+  `cloudflare/config.yml` is refreshed from it by `mirror-live-compose.sh`), Caddy configs, `scripts/verify-services.sh`
   SUBDOMAINS, `README.md` service table. Add entries; never modify/delete
   existing ones without explicit permission.
 - Read-only core: `scripts/enhanced-health-check.sh`,

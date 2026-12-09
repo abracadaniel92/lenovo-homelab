@@ -6,6 +6,8 @@ evidence.
 
 | Date | Outcome | File changed | What changed, or why rejected |
 |------|---------|---------------|-------------------------------|
+| 2026-12-09 | Applied | `update-homelab-service/SKILL.md` | Renovate PRs: apply live first (right file per stack, `--no-deps`, DB dump if it migrates), commit to `main`, close the PR; never merge + pull on lemongrab. |
+| 2026-12-09 | Applied | `add-homelab-service/SKILL.md`, `homelab-governance.mdc`, `CLAUDE.md` | Tunnel config has one writer: edit live `~/.cloudflared/config.yml` only; repo copy refreshed by `mirror-live-compose.sh`; never copy repo over live. |
 | 2026-12-02 | Applied | `blog-review/SKILL.md` | No "written with AI help" line in posts; `git fetch` portfolio_v2 before listing drafts. |
 | 2026-11-18 | Applied | `CLAUDE.md`, `update-homelab-service/SKILL.md`, `troubleshoot-service-down/SKILL.md` | Verify the URL people actually use (booking page, share link), not the root; a login redirect only proves the app is up. |
 | 2026-11-18 | Applied | `CLAUDE.md` | Live portfolio is Cloudflare Workers (`my-portfolio`); `update-portfolio.sh` only refreshes the `/srv/site` fallback. |
