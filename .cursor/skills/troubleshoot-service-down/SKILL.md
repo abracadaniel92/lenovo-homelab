@@ -10,7 +10,7 @@ Systematic diagnostic flow for homelab outages. Stay surgical: only touch the br
 ## Surgical rule (MANDATORY)
 
 - When troubleshooting "Service A", you are FORBIDDEN from editing the configuration of "Service B".
-- Read-only: `scripts/enhanced-health-check.sh`, `scripts/fix-external-access.sh`, `scripts/backup-retention-helper.sh`, `systemd/*.service`, `systemd/*.timer`.
+- Read-only: `scripts/enhanced-health-check.sh`, `"restart services/fix-external-access.sh"`, `scripts/backup-retention-helper.sh`, `systemd/*.service`, `systemd/*.timer`.
 - If a global change seems necessary (Caddy globals, tunnel ID), STOP and ASK the user.
 
 ## Diagnostic flow

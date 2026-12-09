@@ -96,7 +96,7 @@ The human-readable master for additions is `SERVICE_ADDITION_CHECKLIST.md`.
   SUBDOMAINS, `README.md` service table. Add entries; never modify/delete
   existing ones without explicit permission.
 - Read-only core: `scripts/enhanced-health-check.sh`,
-  `scripts/fix-external-access.sh`, `scripts/backup-retention-helper.sh`,
+  `"restart services/fix-external-access.sh"`, `scripts/backup-retention-helper.sh`,
   everything in `systemd/`.
 - Scope isolation: troubleshooting service A never touches service B's files.
 - Removing ANY public routing (Caddy block or tunnel hostname) requires an

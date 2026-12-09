@@ -6,6 +6,7 @@ evidence.
 
 | Date | Outcome | File changed | What changed, or why rejected |
 |------|---------|---------------|-------------------------------|
+| 2026-12-09 | Applied | `CLAUDE.md`, `homelab-governance.mdc`, `troubleshoot-service-down/SKILL.md` | Read-only list: `fix-external-access.sh` lives in `restart services/`, not `scripts/`. |
 | 2026-12-09 | Applied | `update-homelab-service/SKILL.md` | Renovate PRs: apply live first (right file per stack, `--no-deps`, DB dump if it migrates), commit to `main`, close the PR; never merge + pull on lemongrab. |
 | 2026-12-09 | Applied | `add-homelab-service/SKILL.md`, `homelab-governance.mdc`, `CLAUDE.md` | Tunnel config has one writer: edit live `~/.cloudflared/config.yml` only; repo copy refreshed by `mirror-live-compose.sh`; never copy repo over live. |
 | 2026-12-02 | Applied | `blog-review/SKILL.md` | No "written with AI help" line in posts; `git fetch` portfolio_v2 before listing drafts. |
