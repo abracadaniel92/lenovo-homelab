@@ -5,6 +5,18 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-09] Mattermost 12.1.1 -> 12.2.0 (Renovate #134)
+
+**Change:** DB dump first
+(`/mnt/ssd/backups/mattermost/mattermost-db-12.1.1-2026-12-09.sql.gz`, 3.3 MB,
+`gunzip -t` OK, 102 tables). Then edited `/opt/homelab/docker/mattermost/docker-compose.yml`
+(repo-run) and `docker compose --profile productivity up -d --no-deps mattermost`.
+Postgres untouched.
+
+**Verification:** `mattermost version` = 12.2.0; `/api/v4/system/ping` 200 local
+(after ~20 s) and public; migrations logged, no new errors. Only error is the
+known, ignored SMTP test (`[::1]:10025` refused).
+
 ## [2026-12-09] Renovate PR review: 6 image bumps applied live, 4 majors closed
 
 **Symptom:** none. First batch of 12 Renovate PRs.
