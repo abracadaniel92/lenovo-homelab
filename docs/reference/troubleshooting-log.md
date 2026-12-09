@@ -5,6 +5,35 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-09] Renovate PR review: 6 image bumps applied live, 4 majors closed
+
+**Symptom:** none. First batch of 12 Renovate PRs.
+
+**Closed, not applied:** #132 postgres 15/16 -> 19 (5 DBs) and #129 immich
+postgres 14 -> 16: a major Postgres jump needs a dump/restore, old data dirs
+won't start. #130 jellyfin 12 (pinned, breaks Bookshelf). #131 node 26 for
+clawdbot (not running). `renovate.json` now disables Postgres majors, caps
+Jellyfin at <12 and ignores `docker/clawdbot/`.
+
+**Applied live, one stack at a time** (no PR merged; edited the file the stack
+runs from, recreated only that service, verified, committed to `main`, closed
+the PR). Merging on GitHub would need a `git pull` here, which is a deploy.
+- Repo-run stacks (`/opt/homelab/docker/...`): immich valkey digest (#121),
+  calcom ics-cache busybox 1.38.0 (#122), outline-redis 7 -> 8 (#133, loaded
+  the 7.4 RDB fine), stirling-pdf 3.3.0 -> 3.5.0 (#128). Used `--no-deps` so
+  sibling containers were not recreated.
+- Mirrored stacks (`/home/docker-projects/...`, edited live then copied to
+  the repo): homepage v2.9.1 (#126), cloudflared 2026.12.0 (#124).
+
+**Verification:** Immich `/api/server/ping` 200; Cal booking page
+`/gmojsoski/30min` 200 and calcom fetches `ics-cache/outlook.ics`; Outline
+`/_health` 200; Stirling healthy and public 200; homepage healthy; cloudflared
+registered 4 tunnel connections; `verify-services.sh` all green.
+
+**Open:** #127 python 3.15 (travelsync) and #125 meilisearch v1.13 -> v1.60
+held for their own session. Outline still runs `:latest` while its compose
+pins `1.13.0`, so its next recreate changes version.
+
 ## [2026-12-05] Tunnel config: live is the only writer, repo copy is mirrored
 
 **Symptom:** none visible. The repo `cloudflare/config.yml` had drifted from

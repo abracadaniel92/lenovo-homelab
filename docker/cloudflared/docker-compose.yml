@@ -4,7 +4,7 @@
 
 services:
   cloudflared:
-    image: cloudflare/cloudflared:2026.11.2
+    image: cloudflare/cloudflared:2026.12.0
     restart: always
     network_mode: host  # Use host network so 127.0.0.1 works
     command: tunnel --config /home/goce/.cloudflared/config.yml run
