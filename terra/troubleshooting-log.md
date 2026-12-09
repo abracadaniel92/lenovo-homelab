@@ -4,6 +4,51 @@ Changes, incidents and fixes on the Terra. Newest first. Same format as the
 lemongrab log at [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md);
 the Pi has its own at [`pihole/troubleshooting-log.md`](../pihole/troubleshooting-log.md).
 
+## 2026-12-09: Terra and offsite HDD dropped; no damage found
+
+**Symptom:** the owner dropped the Terra with the USB HDD attached at about
+09:17 while it was running.
+
+**Timeline (journal, `last -x`):**
+- Boot from 11-29 06:00 ran until **09:17:01** (last line: hourly cron), then
+  stopped with no shutdown: power lost in the drop. Journal marked dirty on
+  next start, as expected.
+- 09:19 boot: the **HDD was not detected at boot**. It reappeared at 09:21:51
+  on USB port `2-3` (it was `2-4` before), so the drop pulled the enclosure's
+  cable and the owner plugged it back into another port. `/mnt/offsite` stayed
+  unmounted that boot (`nofail`); the guards worked and nothing was written to
+  the SSD.
+- 09:26 clean power-off by the owner, 09:26:45 boot: HDD found at boot,
+  `/mnt/offsite` mounted 09:27:12, rest-server on `10.8.0.4:8000`.
+
+**Check (read-only; root parts via `~/drop-diag.sh`, which the owner ran;
+output in `~/drop-diag.out`):**
+- **Toshiba (offsite):** SMART PASSED. Free-fall stats **Overlimit Shock
+  Events 0**, G-Sense 0, Disk_Shift 0, Load_Friction 0, load retry 0,
+  mechanical start failures 0. Reallocated / pending / offline-uncorrectable /
+  reported-uncorrectable all 0, UDMA CRC 0, SATA phy counters all 0, error log
+  empty. Power-Off_Retract 11 -> **12** (= high-priority unload events 12):
+  the one emergency park from today's power loss. LCC 7471 (4448 on 11-18,
+  ~144/day, unchanged). 31 C. Read Recovery Attempts 3 (no earlier baseline;
+  record it now and watch it). APM still 254 on the new port.
+- **Internal SSD:** SMART PASSED, error log empty, CRC 0, 0 % endurance used.
+- **Filesystems:** ext4 superblock `clean` on both `sdb1` and `sda2`, no
+  recorded errors. No I/O, USB reset, `EXT4-fs` error or MCE lines in any of
+  the three boots.
+- **Rest of the box:** no failed units, CPU 49 C, RAM fine, Wi-Fi 0 % loss to
+  `10.8.0.1` (~16 ms), watchdog timer firing.
+- SMART short self-test on the Toshiba: **passed** (09:42), 0 bad sectors.
+
+**Not explained:** the 11-29 06:00 reboot (no shutdown, previous boot started
+11-25). Power-Off_Retract did not rise for it (still 11 until today), so the
+HDD kept power: a freeze plus `wdat_wdt` reset, not a power cut, like 11-16.
+
+**Outcome:** no damage found. Follow-ups: confirm tonight's restic snapshot
+lands (lemongrab health check) and that the next weekly `restic check` is
+clean; compare Read Recovery Attempts and LCC at the ~12-18 monthly check.
+Optional: a full read-only surface scan (`smartctl -t long`, a few hours) if
+anything above moves.
+
 ## 2026-11-18: Weekly review: open items
 
 First Terra weekly review. Lessons and blog candidates were done in lemongrab's
