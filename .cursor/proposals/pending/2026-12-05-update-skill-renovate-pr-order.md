@@ -31,3 +31,12 @@ say how a Renovate PR relates to a live update, and both obvious readings are wr
 
 **Also:** line 19 says the weekly check "never sees newer releases of pinned tags";
 add "Renovate PRs cover those (since 2026-12-05)".
+
+**Field test 2026-12-09** (log 2026-12-09, 7 PRs): step 3 was done as "commit the
+applied change straight to `main`, push, close the PR with a comment" instead of
+merge + `git pull`, so lemongrab never needed a pull (pull = deploy). Worked cleanly;
+consider making that the documented step 3. Also: check the running version before
+pinning (`:latest` containers can already be newer than the PR's tag), use
+`--no-deps` (several compose files have drifted pins on sibling services, e.g.
+Outline), dump the DB before app bumps that migrate (Mattermost), and
+`--profile productivity` for outline/mattermost (services hidden without it).
