@@ -16,18 +16,19 @@ scripts/
 ├── backup-retention-helper.sh    # smart retention (READ-ONLY)
 ├── backup.d/
 │   ├── linkwarden.conf / nextcloud.conf / travelsync.conf / vaultwarden.conf
-│   ├── kitchenowl.conf           # service removed 2026-07-28, conf still present
-│   └── pi.conf                   # freshness check only; the Pi pushes its own archive
+│   └── pi.conf                   # TYPE=EXTERNAL: freshness check only; the Pi pushes its own archive
 ├── verify-backups.sh             # safety net for backup health
 ├── restore-drill.sh              # prove a backup restores
 ├── sync-backups-to-b2.sh         # nightly rclone-crypt push to B2 (sync-backups-to-b2.timer, 03:00)
-├── backup-immich-terra.sh        # restic: Immich library + /mnt/ssd/backups to the Terra
+├── backup-immich-terra.sh        # restic: Immich library + /mnt/ssd/backups to the Terra (backup-immich-terra.timer, 04:05; check-terra-restic.timer, Sun 06:00)
 └── setup-all-backups-cron.sh     # install daily 02:00 cron
 ```
 
-Backups land in `/mnt/ssd/backups/<service>/` (on the root disk; keep it small). Daily cron runs at 02:00 via `/etc/crontab`. Retention: last 30 backups per service.
+Backups land in `/mnt/ssd/backups/<service>/` (on the root disk; keep it small). Daily cron runs at 02:00 via `/etc/crontab`. Retention (`backup-retention-helper.sh`): 6 hourly, 5 daily, 4 weekly, 2 monthly, 1 yearly.
 
 Monitoring: the hourly health check (`health.d/50-backup-freshness.sh`, `60-offsite-freshness.sh`) pushes to ntfy if a backup or the B2 copy goes stale.
+
+**Not in the engine** (manual snapshots only, taken before updates into `/mnt/ssd/backups/<service>/`): Outline, Mattermost, Cal, Paperless, Home Assistant, FreshRSS, Portainer, Uptime Kuma. Immich has its own nightly DB dump (`/mnt/ssd_1tb/immich-library/backups/`). Don't assume a recent backup exists for these; check the folder.
 
 Three copies of what matters: lemongrab, Backblaze B2 (all of `/mnt/ssd/backups`, follows symlinks so the Pi's backups on `/mnt/ssd_1tb/backups/pi` go too), and the Terra (Immich + `/mnt/ssd/backups`, but symlinks stay symlinks, so no Pi backups there).
 
@@ -68,17 +69,20 @@ Run this after any backup change, after restore tests, and proactively if it has
 ```
 
 Choose the right `TYPE` in the conf file:
-- `DOCKER_TAR` — stop container, tar a data dir, restart container (Vaultwarden pattern)
-- `PG_DUMP_AND_TAR` — pg_dump + tar of config (Nextcloud/Linkwarden pattern)
-- `TAR` — tar a directory live (no DB)
+- `SQLITE_TAR` — SQLite online backup + tar of the data dir (Vaultwarden)
+- `PG_DUMP_AND_TAR` — pg_dump + tar of config (Nextcloud)
+- `PG_DUMP_AND_DIRS` — pg_dump + tar of chosen data dirs (Linkwarden)
+- `TAR` — tar a directory live, no DB (TravelSync)
+- `DOCKER_TAR` — stop container, tar a data dir, restart container
 - `TAR_DIR` — tar specific subdirs of a parent
 - `FILE` — single-file copy
+- `EXTERNAL` — nothing to run; freshness check of an archive pushed from elsewhere (Pi)
 
 ### Restore from a local backup
 
 Use the service-specific restore script if one exists (`scripts/restore-*.sh`); `scripts/restore-drill.sh` shows the tested path. Otherwise:
 
-1. Stop the container: `cd docker/<service> && docker compose stop`
+1. Stop the container from its live folder: `cd "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' <container>)" && docker compose stop`
 2. Move existing data aside (do NOT delete until restore is verified): `mv data data.preserve.<date>`
 3. Extract: `tar -xzf /mnt/ssd/backups/<service>/<file>.tar.gz -C <data target>`
 4. Restart: `docker compose start`

@@ -16,7 +16,7 @@ Run `hostname` first. The machine decides how work is published:
 | Machine | Mode | Why |
 |---|---|---|
 | `lemongrab` | **Direct**: commit on `main`, push `main` at the end of the task | The working tree is live; the change already happened. The commit records it. Switching branches mid-task would revert live scripts. |
-| `pihole`, `cricket` (Terra), dev machine | **PR**: `feature/<yyyy-mm-dd>-<short-name>` branch, PR into `main` | Their checkout is not production (except Unbound on the Pi), so review costs nothing. |
+| `goce` (Pi), `cricket` (Terra), dev machine | **PR**: `feature/<yyyy-mm-dd>-<short-name>` branch, PR into `main` | Their checkout is not production (except Unbound on the Pi), so review costs nothing. |
 
 The user can ask for a PR from lemongrab too: `git switch -c feature/<name>` is
 safe (no files change). Never `git checkout` an *existing* other branch there.
@@ -142,6 +142,8 @@ EOF
 ```
 Show the command first; run `gh pr create` only after the user confirms.
 
+**Renovate PRs:** don't merge them. Apply the bump with the `update-homelab-service` skill ("Updates proposed by Renovate"), commit to `main`, then close the PR.
+
 **Merge with "Create a merge commit" or "Rebase and merge", never "Squash".**
 Squash turns the small commits back into one big one.
 
@@ -151,6 +153,7 @@ Squash turns the small commits back into one big one.
 |---|---|
 | `scripts/`, `docker/caddy/` (lemongrab reads them from the checkout) | On lemongrab: `git fetch && git pull --ff-only` on `main`, then the `SQLITE_TAR` check; for Caddy, validate and restart |
 | `pihole/docker/unbound/` | On the Pi: `git switch main && git pull --ff-only`, then `cd pihole/docker/unbound && docker compose up -d` |
+| `docker/<stack>` run from `/opt/homelab/docker/` (outline, mattermost, calcom, immich, stirling-pdf, caddy...) | The pull changes the file only. Apply it in the same session (`docker compose up -d --no-deps <svc>`, verify), or it goes live by surprise on the next unrelated `up -d` |
 | Live paths outside the repo | Nothing: they were changed live first; the PR only records them |
 | Docs only | Nothing |
 
