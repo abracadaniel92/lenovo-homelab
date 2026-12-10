@@ -16,9 +16,15 @@
 **Public check:** Nothing sensitive; leave out the DB credentials and the shared Nextcloud Postgres hostname details.
 
 **Outline:**
+1. The update list that never mentioned Paperless
+2. Why a local build is invisible: no digest to compare, `pull` doesn't rebuild
+3. The patch that v3 would have broken anyway
+4. The upgrade: backup, breaking-change check, version-proof patch, `build --pull`
+5. Teaching the checker to see local builds (revision label, bare image IDs, the buildx digest gotcha)
+6. Every local patch is an update you own
 
-**Effort:**
+**Effort:** post (1000+ words)
 
-**Priority:**
+**Priority:** soon
 
 **Published:**

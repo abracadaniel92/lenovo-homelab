@@ -5,6 +5,9 @@ candidate.
 
 | Date | Outcome | Candidate | Note or reason |
 |------|---------|-----------|----------------|
+| 2026-12-10 | Approved (next) | reboot-left-29-containers-without-dns | Post; UPS TIL links to it |
+| 2026-12-10 | Approved (next) | ups-vendor-app-vs-nut | TIL; owner wants it posted soon, shutdown still untested (say so in the post) |
+| 2026-12-10 | Approved (soon) | local-build-a-major-behind | Post |
 | 2026-12-02 | Redated | portfolio-to-cloudflare-workers | 2026-11-12 -> 2026-11-19 so it no longer shares a date with the VM post |
 | 2026-12-02 | Published | git-checkout-is-a-deploy | Live as /blog/git-checkout-deleted-pi-dns-config; backdated to 2026-11-05 at owner's request; TIL length, not the planned post |
 | 2026-12-02 | Published | cal-booking-slots-and-the-year-1601 | Live as /blog/cal-com-booking-slots-outlook-1601-timezones; dated 2026-12-02 |

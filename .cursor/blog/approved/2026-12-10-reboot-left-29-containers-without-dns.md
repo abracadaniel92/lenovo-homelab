@@ -16,9 +16,15 @@
 **Public check:** Fine to share; LAN IPs (192.168.1.x) can be generalized.
 
 **Outline:**
+1. Green health checks, red Kuma
+2. Host resolves, fresh container resolves, Kuma doesn't
+3. The tell: `Used default nameservers` in the container's resolv.conf
+4. Why network-online wasn't enough, and what was quietly broken
+5. The fix: pinned daemon DNS, validate, live-restore, restart order
+6. Outside-in checks can't see outbound failures
 
-**Effort:**
+**Effort:** post (1000+ words)
 
-**Priority:**
+**Priority:** next
 
 **Published:**

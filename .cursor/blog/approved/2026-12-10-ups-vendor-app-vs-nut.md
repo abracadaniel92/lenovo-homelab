@@ -16,9 +16,14 @@
 **Public check:** Leave out the ntfy topic, NUT passwords, and LAN IPs if preferred.
 
 **Outline:**
+1. A vendor UPS app on a server I reach over RDP
+2. No window: the /var/log crash
+3. The check that mattered: `CanPowerOff` says "challenge"
+4. Why not both: one USB device, one owner; NUT + ntfy + the Pi as secondary
+5. Test the failure path of a safety tool
 
-**Effort:**
+**Effort:** TIL (about 300 words)
 
-**Priority:**
+**Priority:** next
 
 **Published:**
