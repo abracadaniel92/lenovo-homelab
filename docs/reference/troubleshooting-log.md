@@ -5,6 +5,44 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-10] UPS: GC UPS replaced by NUT with ntfy alerts
+
+**Why:** GC UPS only runs inside the owner's xrdp session, so after a reboot
+nothing watched the UPS until someone logged in, and its low-battery shutdown
+would have failed (polkit answers `challenge` to `shutdown` from a remote
+session). NUT and GC UPS cannot share the USB device, so GC UPS was removed.
+
+**Change (live, not in the repo except the notify script):**
+- Removed: `~/apps/gcups`, `~/.config/gcups`, its menu/autostart entries,
+  `/etc/udev/rules.d/10-gcups.rules`, `/var/log/gcups`, crontab `# gcups-boot`.
+- `apt install nut-server nut-client` (2.8.1). `/etc/nut/` (root:nut 640):
+  `nut.conf` MODE=standalone; `ups.conf` `[greencell]` nutdrv_qx,
+  vendorid 0001 productid 0000; `upsd.conf` LISTEN 127.0.0.1 3493;
+  `upsd.users` + `upsmon.conf` share a random upsmon password (not in the
+  repo). upsmon: primary, `SHUTDOWNCMD "/sbin/shutdown -h +0"`,
+  `POWERDOWNFLAG /etc/killpower`, NOTIFYMSG/NOTIFYFLAG SYSLOG+EXEC for
+  ONBATT, ONLINE, LOWBATT, FSD, SHUTDOWN, COMMBAD, COMMOK, NOCOMM, REPLBATT.
+- `NOTIFYCMD /opt/homelab/scripts/nut-notify.sh` (new, in repo): calls
+  `ntfy-push.sh` with dedup off. Runs as user `nut`, so `/home/goce` got
+  `setfacl -m u:nut:x` to reach `scripts/ntfy_topic_url` through the symlink.
+- udev `/etc/udev/rules.d/62-nut-greencell.rules`: 0001:0000 MODE 0660 group nut.
+
+**Verification:** `upsc greencell@localhost`: driver nutdrv_qx, `ups.status OL`,
+input 237.3 V, load 7%, battery.voltage 13.5. `nut-server`, `nut-monitor`,
+`nut-driver@greencell` active and enabled. Test push sent as user `nut`
+arrived on the phone.
+
+**Untested / ceilings:**
+- The driver gives no `battery.charge`, only voltage, so shutdown relies on
+  the UPS's own low-battery flag. Not tested with a real outage yet (owner
+  deferred). If LB comes too late, set `default.battery.voltage.low/high`
+  in `ups.conf` so NUT computes charge, and add `ignorelb` +
+  `override.battery.charge.low`.
+- The Pi is on the same UPS but is not shut down by anything. It could be
+  added later as a NUT secondary.
+- Lemongrab only powers back on after an outage if the BIOS "after power loss"
+  setting is "power on" (not checked).
+
 ## [2026-12-10] Green Cell UPS added: GC UPS desktop app + reboot ntfy
 
 **Change:** Green Cell UPS now powers lemongrab, the Pi and the router. USB

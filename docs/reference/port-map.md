@@ -9,6 +9,7 @@ Single source of truth for which service uses which host port. Check this (and r
 | 80    | (Caddy via tunnel)| —                                 |
 | 3000  | Planning Poker    | poker.gmojsoski.com (systemd)     |
 | 3001  | Uptime Kuma       | internal only                     |
+| 3493  | NUT upsd          | 127.0.0.1 only (UPS monitor)      |
 | 5000  | Bookmarks         | bookmarks.gmojsoski.com (systemd) |
 | 8000  | TravelSync / documents-to-calendar | tickets.gmojsoski.com; API `/api/health` |
 | 8066  | Mattermost        | mattermost.gmojsoski.com          |
