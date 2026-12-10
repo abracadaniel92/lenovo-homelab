@@ -49,3 +49,4 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+**/ups_kuma_push_url

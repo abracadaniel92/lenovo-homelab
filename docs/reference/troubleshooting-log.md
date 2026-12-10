@@ -5,6 +5,42 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-10] Containers had no DNS after reboot; Docker daemon DNS pinned
+
+**Symptom:** every Uptime Kuma monitor red with `getaddrinfo ENOTFOUND`
+(e.g. gmojsoski.com). Public sites still loaded (inbound needs no DNS), but
+all outbound lookups from containers failed: Cal.com calendar sync, FreshRSS,
+Linkwarden archiving, mail, update checks.
+
+**Root cause:** lemongrab rebooted 2026-12-10 17:46 (moved onto the new UPS).
+dockerd started containers before the host's `/etc/resolv.conf` had the
+DHCP nameservers, so each container's resolv.conf says `Used default
+nameservers` / `ExtServers: [host(127.0.0.1) host(::1)]`. Nothing listens
+there: embedded DNS answers SERVFAIL. Docker only regenerates that on
+container start, so it stays broken until restart. 29 of 33 containers were
+hit (cloudflared and a few later starters were not). docker.service already
+waits for `network-online.target` (NetworkManager-wait-online), which was
+not enough.
+
+**Change (live):**
+- `/etc/docker/daemon.json`: added `"dns": ["192.168.1.98", "1.1.1.1"]`
+  (Pi-hole, Cloudflare fallback; also keeps containers resolving if the Pi is
+  down). Validated with `dockerd --validate`; backup
+  `/etc/docker/daemon.json.bak-2026-12-10`. `systemctl restart docker`
+  (live-restore on, containers kept running).
+- Restarted the broken containers: data stores (postgres/redis/meilisearch)
+  first, then apps. Containers started before this change (e.g. uptime-kuma,
+  restarted earlier by hand) pick up the daemon DNS at their next start.
+
+**Verification:** 33/33 containers without `Used default nameservers`; all
+healthy; DNS lookups OK in uptime-kuma, nextcloud-app, calcom, freshrss;
+`verify-services.sh` all green; Cal `/gmojsoski/30min`, Immich
+`/api/server/ping`, Nextcloud `/status.php` 200; Kuma 0 ENOTFOUND.
+
+**Also added:** Kuma push monitor "UPS (Green Cell)": `scripts/ups-kuma-push.sh`
+from user crontab every minute (`# ups-kuma`), up only while `ups.status` is
+OL. Push URL in gitignored `scripts/ups_kuma_push_url`.
+
 ## [2026-12-10] UPS: Pi added as NUT secondary
 
 **Change (live):** `/etc/nut/upsd.conf` now `LISTEN 0.0.0.0 3493` (was
