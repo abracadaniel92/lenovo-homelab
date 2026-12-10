@@ -6,6 +6,24 @@ Uptime Kuma). Newest first. Same format as the lemongrab log at
 the Terra has its own at [`terra/troubleshooting-log.md`](../terra/troubleshooting-log.md).
 Pi entries from before 2026-10-03 are in the lemongrab log.
 
+## [2026-12-10] NUT client: shut down cleanly on UPS low battery
+
+**Goal:** the Pi shares lemongrab's Green Cell UPS; before this nothing shut
+it down when the battery ran out.
+
+**Change (live):** `nut-client` installed; `/etc/nut/nut.conf`
+`MODE=netclient`; `/etc/nut/upsmon.conf` `MONITOR greencell@192.168.1.97 1
+pimon <password> secondary`, `SHUTDOWNCMD "/sbin/shutdown -h +0"`. Set up with
+`pihole/nut/setup-nut-client.sh` (asks for the password; it lives only in
+`/etc/nut` on both machines). `nut-monitor` enabled. Alerts come from
+lemongrab, the Pi sends none. Details: lemongrab log 2026-12-10.
+
+**Verification:** `upsc greencell@192.168.1.97 ups.status` = `OL` on the Pi;
+lemongrab's `upsc -c` lists 192.168.1.98.
+
+**Note:** if lemongrab is down, the Pi logs "UPS unreachable" but keeps
+running (a secondary only shuts down on a low-battery/FSD signal it received).
+
 ## [2026-10-21] Uptime Kuma ntfy topic changed
 
 **Goal:** Pi alerts go to a new ntfy topic (owner changed it).

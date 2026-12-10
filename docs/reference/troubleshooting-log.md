@@ -5,6 +5,20 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-10] UPS: Pi added as NUT secondary
+
+**Change (live):** `/etc/nut/upsd.conf` now `LISTEN 0.0.0.0 3493` (was
+127.0.0.1; a 192.168.1.97-only bind can fail if upsd starts before the NIC).
+`/etc/nut/upsd.users` got `[pimon]` (`upsmon secondary`, random password, not
+in the repo). Restarted `nut-server` and `nut-monitor`. Pi side: see
+[Pi log](../../pihole/troubleshooting-log.md) 2026-12-10.
+
+**Order on low battery:** lemongrab (primary) sets FSD, the Pi shuts down,
+lemongrab waits for it to disconnect (HOSTSYNC), then shuts itself down.
+
+**Verification:** `upsc -c greencell@localhost` lists `192.168.1.98` and
+`127.0.0.1`; the Pi reads `ups.status OL`.
+
 ## [2026-12-10] UPS: GC UPS replaced by NUT with ntfy alerts
 
 **Why:** GC UPS only runs inside the owner's xrdp session, so after a reboot
