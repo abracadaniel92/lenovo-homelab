@@ -5,6 +5,39 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-10] Green Cell UPS added: GC UPS desktop app + reboot ntfy
+
+**Change:** Green Cell UPS now powers lemongrab, the Pi and the router. USB
+shows as `0001:0000` "MEC0003" (Megatec chip); usbhid does not bind it, so the
+app uses raw USB (libusb), not hidraw.
+- App: Green Cell's GC UPS 1.1.10, Linux tarball
+  `https://gcups-static.greencell.global/linux/x86_64/gcups-1.1.10.tar.gz`
+  (the download page only lists Windows/Mac). Unpacked to `~/apps/gcups` (on
+  `/home`, not `/`). Menu entry `~/.local/share/applications/gcups.desktop`,
+  login autostart `~/.config/autostart/gcups.desktop`.
+- udev: `/etc/udev/rules.d/10-gcups.rules`, written by hand instead of the
+  vendor `install.sh` (that one sets MODE 0666 on every input device, i.e.
+  any user could read keyboards). Ours: only `0001:0000`, MODE 0660, group
+  `plugdev`, symlink `/dev/ups`. `chrome-sandbox` set root 4755.
+- Startup crash: user mode logs to `/var/log/gcups/u/<uid>` and dies with
+  EACCES before drawing a window (process stays up, no window). Fixed with
+  `sudo install -d -o goce -g goce /var/log/gcups/u/1000`.
+- Email alerts: configured in the app via Gmail SMTP (app password, same
+  pattern as Cal.com/Nextcloud).
+- Port: the app's remote API defaults to 8080 (Caddy's port) but is
+  `enable: false` by default. Leave it off or change the port before enabling.
+
+**Not done, on purpose:** the app has a hidden "run as service" mode, but 1.1.10
+removed its UI toggle. A headless Xvfb copy at boot was built then rejected by
+the owner. Instead: the app runs only in the owner's xrdp session
+(`KillDisconnected=false`, so closing RDP keeps it running; logging out stops
+it), and a user crontab `@reboot` line (tag `# gcups-boot`) pushes "Lemongrab
+restarted: RDP in to start GC UPS" via `scripts/ntfy-push.sh`, retrying 5x at
+1-minute intervals for slow network.
+
+**Verification:** app opens and reads the UPS; test ntfy push received on the
+phone; GC UPS uses about 5% of one core and about 0.5 GB RAM.
+
 ## [2026-12-09] Mattermost 12.1.1 -> 12.2.0 (Renovate #134)
 
 **Change:** DB dump first
