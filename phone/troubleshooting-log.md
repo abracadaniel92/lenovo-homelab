@@ -28,7 +28,7 @@ via `adb shell run-as com.termux` (debuggable builds):
 `Permission denied (publickey)`. `store_mode=1` survived the reboot.
 RAM: 1.7 GB total, ~690 MB available.
 
-**Open:** DHCP reservation for 192.168.1.62.
+**Follow-up (same day):** owner added router static lease "samsung-phone" `fc:de:90:27:c1:ad` → 192.168.1.62 (phone uses its hardware MAC on this network, so the lease matches).
 
 ## [2026-12-11] Root attempt, boot loops, encryption off, charge cap
 

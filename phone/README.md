@@ -3,7 +3,7 @@
 **Status (2026-12-11):** bootloader unlocked, TWRP in recovery, LineageOS 21
 GSI boots reliably, charge cap on (`store_mode`). No root (see below). No SIM,
 so SMS alerts are parked. Termux with key-only SSH starts on boot. Not done
-yet: DHCP reservation, NUT client, monitoring. Log: `troubleshooting-log.md` (this folder).
+yet: NUT client, monitoring. Log: `troubleshooting-log.md` (this folder).
 
 ## What it is for
 
@@ -26,7 +26,7 @@ yet: DHCP reservation, NUT client, monitoring. Log: `troubleshooting-log.md` (th
 | Charge cap | `phone/system/store-mode.rc` in `/system/etc/init/`: sets Samsung `store_mode=1` at boot; the kernel then holds the battery around 60-70% |
 | Root | none. Magisk-in-recovery hangs (boots Android on TWRP's kernel); `adb root` kills the phone's USB until a restart |
 | Userspace (Linux) | Termux 0.118.3 + Termux:Boot 0.8.1, GitHub `armeabi-v7a` debug builds (termux/termux-app, termux/termux-boot). Mirror pinned to `packages-cf.termux.dev` |
-| SSH | `ssh -p 8022 192.168.1.62` (Termux user `u0_a212`), keys only: owner's key + `goce@lemongrab`. Started by `~/.termux/boot/start-sshd` (`termux-wake-lock; sshd`). IP is DHCP, not reserved yet |
+| SSH | `ssh -p 8022 192.168.1.62` (Termux user `u0_a212`), keys only: owner's key + `goce@lemongrab`. Started by `~/.termux/boot/start-sshd` (`termux-wake-lock; sshd`). IP reserved on the router (static lease "samsung-phone", hardware MAC `fc:de:90:27:c1:ad`) |
 | System | LineageOS 21.0 TrebleDroid GSI by AndyYan, `a64_bvN` (SourceForge `andyyan-gsi`, folder `lineage-21-pre-qpr2-td`) |
 | vbmeta | blank, `--flags 2`, made with AOSP `avbtool.py` |
 | Knox | tripped (warranty bit 1). KG STATE was `Checking` after unlock |
