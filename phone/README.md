@@ -50,17 +50,21 @@ Flashing files and `SHA256SUMS` live on lemongrab in `~/phone-flash/`
 
 ## Status page
 
-`lab-watch.sh` also writes `~/www/index.html` each run: one coloured box per
-check (green OK, amber "rechecking", red "DOWN since", grey unknown) and the
-time of the last check. Plain HTML, `meta refresh` 60 s, no JavaScript. Shown
-in the built-in browser (Jelly) at `http://127.0.0.1:8080/`, pinned with
-Android screen pinning. Screen stays on while plugged in
-(`settings put global stay_on_while_plugged_in 7`). If the "Checked" time
-stops moving, crond or the phone is stuck.
+Landscape dashboard written by `lab-watch.sh` to `~/www/` each run (phone in a
+holder, screen locked to landscape: `accelerometer_rotation 0`,
+`user_rotation 1`):
+- `index.html`: overall chip, clock, four tiles (Internet, lemongrab, Pi, UPS)
+  with ping ms or UPS volts/load, a 3-hour line, and a strip with one tick
+  per check. JS only for the clock and an amber "no new data" warning after
+  12 min.
+- `d-<name>.html`: tapping a tile opens the last 3 hours of that check. The
+  lemongrab/Pi pages link to their Uptime Kuma (`:3001`), the UPS page lists
+  every NUT variable. Detail pages return to the dashboard after 2 min.
 
-**lab-watch self-test** (on the phone, pushes nothing):
-`LAB_WATCH_DRY=1 LAB_WATCH_STATE=$(mktemp -d) LEMONGRAB=192.0.2.1 sh -c 'for i in 1 2 3; do ~/lab-watch.sh; done'`
-prints exactly one `PUSH: 🚨 lemongrab unreachable...` (on run 2).
+Shown full-screen in Webview Kiosk (`uk.nktnet.webviewkiosk` 0.26.29, GitHub
+release, sha256 in `~/phone-flash/SHA256SUMS`), home URL
+`http://127.0.0.1:8080/`. Screen stays on while plugged in
+(`stay_on_while_plugged_in 7`).
 
 ## Gotchas
 
