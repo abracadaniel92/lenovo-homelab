@@ -86,9 +86,11 @@ ICON_pi='<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4
 # shellcheck disable=SC2034
 ICON_ups='<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
 
-# spark <name>: SVG polyline of the values in the history, scaled to the max
+# spark <name> <scale>: SVG polyline of the history values on a fixed scale
+# (0..scale; grows only if a value is bigger): 100 = 100 ms for pings, 100% load
+# for the UPS, so normal ping jitter looks flat.
 spark() {
-    awk 'NF==3{v[++n]=$3; if($3>m)m=$3} END{if(n<2)exit; if(m<=0)m=1
+    awk -v m="$2" 'NF==3{v[++n]=$3; if($3>m)m=$3} END{if(n<2)exit
         printf "<svg class=\"spark\" viewBox=\"0 0 100 40\" preserveAspectRatio=\"none\"><polyline points=\""
         for(i=1;i<=n;i++) printf "%.1f,%.1f ", (i-1)*100/(n-1), 38-v[i]*34/m
         printf "\"/></svg>"}' "$STATE/$1.hist" 2>/dev/null
@@ -156,7 +158,7 @@ page() {
         esac
         icon=ICON_$name
         detail_page "$name" "$label" "$cls" "$word" "$detail"
-        tiles+="<a href=\"d-$name.html\" class=\"tile $cls\"><div class=\"head\"><svg viewBox=\"0 0 24 24\">${!icon}</svg>$label<i></i></div>$(spark "$name")<div class=\"word\">$word</div><div class=\"detail\">${detail:-&nbsp;}</div>$(strip "$name")</a>"
+        tiles+="<a href=\"d-$name.html\" class=\"tile $cls\"><div class=\"head\"><svg viewBox=\"0 0 24 24\">${!icon}</svg>$label<i></i></div>$(spark "$name" 100)<div class=\"word\">$word</div><div class=\"detail\">${detail:-&nbsp;}</div>$(strip "$name")</a>"
     done
     local chip="All systems normal" mood=ok
     [ "$bad" -gt 0 ] && { mood=bad; chip="$bad problem$([ "$bad" -gt 1 ] && echo s)"; }
