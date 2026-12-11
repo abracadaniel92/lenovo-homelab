@@ -1,0 +1,5 @@
+# Samsung kernel shop-display charge cap: the kernel stops charging near
+# 70% and resumes near 60% while store_mode=1. Lives in the phone's
+# /system/etc/init/ (installed from TWRP, see phone/README.md).
+on property:sys.boot_completed=1
+    write /sys/class/power_supply/battery/store_mode 1

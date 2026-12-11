@@ -5,6 +5,43 @@ Same format as the lemongrab log at
 [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md).
 The IMEI and serial number are kept out of this public repo.
 
+## [2026-12-11] Root attempt, boot loops, encryption off, charge cap
+
+**Goal:** root for an 80/70 charge limit (no SIM, so SMS is parked).
+
+**Magisk (failed):** patched TWRP in the Magisk app ("Recovery Mode"),
+flashed to RECOVERY. Phone boot-looped. Two separate problems:
+1. TWRP's boot header claims patch level **2099-12**, boot says 2023-02.
+   Booting Android via recovery upgraded the keymaster keys to 2099, so the
+   normal boot could no longer unlock `/data`. Fix: rewrote the 4-byte
+   os_version field in copies of both images to 2023-02
+   (`*-p202302.img`, hashes in `~/phone-flash/SHA256SUMS`).
+2. Even with matching patch levels, the Magisk path never finishes booting
+   (it runs Android on TWRP's Android 11 kernel). Plain
+   `twrp-3.7.0_11-0-a10-p202302.img` is back in RECOVERY.
+
+**Real cause of the loops:** after every `twrp format data` the first boot
+worked and every later boot fell back to TWRP after ~75 s. The vendor fstab
+had `fileencryption=ice`; the GSI sets up FBE on first boot and can't unlock
+it again. Fix (owner approved, data unencrypted from now on): in TWRP
+`sed -i "s/,fileencryption=ice//" /vendor/etc/fstab.exynos7884B`
+(original backed up to `~/phone-flash/backup/`, sha256 `0c71599f…`), then
+`twrp format data`. Verified: two boots in a row, `ro.crypto.state=unsupported`.
+
+**`adb root` (failed twice):** with or without "Rooted debugging", adbd's
+restart as root drops the phone off USB entirely until a restart. Don't use.
+
+**Charge cap (works):** system fs had `shared_blocks`; in TWRP
+`e2fsck -fy -E unshare_blocks /dev/block/by-name/system`, mounted rw, added
+`/system/etc/init/store-mode.rc` (repo copy `phone/system/store-mode.rc`,
+`system_file` label): `on property:sys.boot_completed=1` →
+`write /sys/class/power_supply/battery/store_mode 1`.
+Verified after reboot: `store_mode=1`, `status=Discharging` at 100% with USB
+connected; kernel log shows `store_mode(1)`.
+
+**To verify:** where charging resumes and stops (Samsung default is 60/70,
+compiled into the kernel, not logged). Check `capacity`/`status` in a day or two.
+
 ## [2026-12-11] Unlock, TWRP and LineageOS 21 GSI
 
 **Goal:** turn the A10 into an always-on lab node (see `README.md`).
