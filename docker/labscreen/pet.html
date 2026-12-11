@@ -56,13 +56,13 @@ var SAY={happy:"All good. Backups fresh, disks roomy, power steady.",hot:"Phew, 
  sick:"I don't feel well. My backups are old.",dead:"Fix the backups and a new egg hatches."},fails=0;
 // Lemmy: an adult seal-point Siamese in chunky pixel art (20x21 base sprite, hand drawn).
 // Letters: o outline, P dark point, p mid point, i inner ear, c coat, s coat shade, l chest.
-var PX={o:"#120c09",P:"#2e211b",p:"#5a4031",i:"#a5716c",c:"#d6bf9c",s:"#b39673",l:"#e8d9bf",
- e:"#4fb3f0",k:"#0a0f18",w:"#ffffff",L:"#ecdcbf",n:"#b07777",t:"#e88a98",b:"#c9707a",
+var PX={o:"#0d0907",P:"#1f1612",p:"#4e382c",i:"#5e4436",c:"#d9c7aa",s:"#bfa27e",l:"#f4efe6",
+ e:"#9cc8ec",k:"#0a0f18",w:"#ffffff",L:"#ecdcbf",n:"#070504",t:"#e88a98",b:"#c9707a",
  h:"#ff6b81",d:"#7dd3fc",x:"#f5b942",r:"#e5534b",g:"#3f7d3a",S:"#3a4453",R:"#8b98a8"};
 var CAT=["..o..............o..",".oPo............oPo.",".oPPo..........oPPo.",".oPiPo........oPiPo.",
- ".oPiiPooooooooPiiPo.",".oPPPccccccccccPPPo.","..oPpccppppppccpPo..","..opPPPPPPPPPPPPpo..",
- "..opPPPPPPPPPPPPpo..","...opPPPPPPPPPPpo...","...opPPPPPPPPPPpo...","....opPPPPPPPPpo....",
- ".....opPPPPPPpo.....","....osccllllccso....","...ossccllllccsso...","...ossccllllccsso...",
+ ".oPiiPooooooooPiiPo.",".oPPPppPPPPPPppPPPo.","..oPpcPPPPPPPPcpPo..","..osPPPPPPPPPPPPso..",
+ "..osPPPPPPPPPPPPso..","...osPPPPPPPPPPso...","...osPPPPPPPPPPso...","....opPPPPPPPPpo....",
+ ".....opPPPPPPpo.....","....oscllllllcso....","...ossllllllllsso...","...osscllllllcsso...",
  "...osscccllcccsso...","...osPPccccccPPso...","...osPPccccccPPso...","...oPPPooooooPPPo...","....ooo......ooo...."];
 function L(cells){return cells.concat(cells.map(function(p){return [19-p[0],p[1]]}))}  // mirror onto the right half
 function rects(g,u,ox,oy){var s="";g.forEach(function(r,y){for(var x=0;x<r.length;){var c=r[x],n=1;
@@ -78,7 +78,7 @@ function sprite(m,frame){
  if(m=="stuffed")for(var y=14;y<19;y++){g[y][3]=col.s;g[y][16]=col.s;g[y][2]=PX.o;g[y][17]=PX.o}  // round belly
  var tail=frame?[[16,18],[17,18],[18,17],[19,16],[19,15],[19,14]]:[[16,18],[17,18],[18,17],[18,16],[18,15],[17,14]];
  put(g,tail,PX.P);outline(g,tail);
- var f={happy:[[L([[5,9],[6,8],[7,8],[8,9]]),"L"],[[[8,11],[11,11],[9,12],[10,12]],"L"],[L([[5,10]]),"b"]],
+ var f={happy:[[L([[5,9],[6,8],[7,8],[8,9]]),"L"],[[[8,11],[11,11],[9,12],[10,12]],"L"]] ,
   hot:[[L([[6,8],[7,8],[6,9],[7,9]]),"e"],[L([[7,8]]),"w"],[L([[7,9]]),"k"],[[[9,11],[10,11],[9,12],[10,12]],"t"]],
   stuffed:[[L([[5,9],[6,9],[7,9],[8,9]]),"L"],[L([[6,10],[7,10]]),"e"],[[[8,12],[9,12],[10,12],[11,12]],"L"]],
   scared:[[L([[5,8],[6,8],[7,8],[5,9],[6,9],[7,9]]),"e"],[L([[6,9]]),"k"],[L([[5,8]]),"w"],[[[9,12],[10,12]],"t"]],
