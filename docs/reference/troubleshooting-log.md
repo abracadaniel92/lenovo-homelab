@@ -39,6 +39,9 @@ Lemmy is drawn as an original lemon (owner asked for the Adventure Time
 character; not used, it is someone else's copyrighted design).
 Later the same day: redrawn as the owner's Siamese cat (cream coat, dark
 points, blue eyes), all six moods checked in the browser.
+Final style (owner's pick from four simple options): pixel art. The sprite is
+built from shapes sampled onto a 28x26 grid plus an automatic outline, with two
+tail frames, a blink, a hop, and a pixel icon per mood (heart, drop, Z, !).
 
 **Open:** Pi-hole app password not set yet, so the heartbeat shows no dots.
 
