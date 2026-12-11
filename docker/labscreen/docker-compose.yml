@@ -1,0 +1,31 @@
+# Lab screen extras for the A10 phone (2026-12-11): /dots and /pet. LAN only.
+# Runs from /opt/homelab/docker/labscreen like Caddy, so the repo copy IS live.
+# .env (gitignored, chmod 600): PIHOLE_PASSWORD=<Pi-hole app password>
+# Data: ./data/pet.json on the /home NVMe (gitignored, a few hundred bytes).
+services:
+  labscreen:
+    image: python:3.13-alpine
+    container_name: labscreen
+    restart: unless-stopped
+    command: ["python3", "-I", "/app/labscreen.py"]
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "8103:8080"
+    volumes:
+      - ./labscreen.py:/app/labscreen.py:ro
+      - ./dots.html:/app/dots.html:ro
+      - ./pet.html:/app/pet.html:ro
+      - ./data:/data
+      - ../../scripts/backup.d:/backup.d:ro
+      - ../../scripts/ntfy_topic_url:/run/ntfy_topic_url:ro
+      # Read-only, for backup ages and free space on root and the 1 TB disk
+      - /mnt/ssd/backups:/mnt/ssd/backups:ro
+      - /mnt/ssd_1tb/backups:/mnt/ssd_1tb/backups:ro
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 32

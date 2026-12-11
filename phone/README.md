@@ -50,6 +50,10 @@ Flashing files and `SHA256SUMS` live on lemongrab in `~/phone-flash/`
 
 ## Status page
 
+**Main screen since 2026-12-11:** `index.html` is a launcher: Lemmy + lemongrab
+health (`http://192.168.1.97:8103/pet`, `docker/labscreen/`) when all is well,
+else the dashboard below, now `status.html`.
+
 Landscape dashboard written by `lab-watch.sh` to `~/www/` each run (phone in a
 holder, screen locked to landscape: `accelerometer_rotation 0`,
 `user_rotation 1`):

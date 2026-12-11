@@ -5,6 +5,21 @@ Same format as the lemongrab log at
 [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md).
 The IMEI and serial number are kept out of this public repo.
 
+## [2026-12-11] Main screen is now Lemmy (lab pet) on lemongrab
+
+**Change:** `lab-watch.sh` writes the four-tile dashboard to `~/www/status.html`
+(reloads to `/` every 5 min) and a tiny launcher as `~/www/index.html` (the
+kiosk home URL, unchanged): it opens `http://192.168.1.97:8103/pet` when the
+phone's own checks are all fine and lemongrab answers within 4 s, otherwise
+`status.html`. Detail pages go back to `status.html`. Footer buttons Heartbeat
+and Lemmy. The pet page hands back to `/` every 5 min and jumps to
+`status.html` if lemongrab stops answering for 90 s; the heartbeat page
+returns to `/` after 10 min. Server side: lemongrab log, same date.
+
+**Verification:** deployed with scp, ran `lab-watch.sh` once; `index.html`
+launcher present; screenshot after the kiosk's own reload shows the pet page.
+`am start` is refused while the kiosk is pinned (error 101): wait for its reload.
+
 ## [2026-12-11] Status page on the phone screen
 
 **Change:** `lab-watch.sh` writes `~/www/index.html` (state per check in

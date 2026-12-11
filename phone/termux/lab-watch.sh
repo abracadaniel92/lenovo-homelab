@@ -132,7 +132,7 @@ td b{display:inline-block;width:1.6vh;height:1.6vh;border-radius:50%;margin-righ
 .s-ok{background:#3fb950}.s-bad{background:#ff6b61}.s-unk{background:#6e7b8b}
 .btn{display:block;margin-bottom:2.5vh;padding:2.5vh;text-align:center;font-size:4vh;border-radius:2vh;background:#1f6feb33;border:1px solid #1f6feb;color:#79b8ff}
 .ok{--c:#3fb950}.bad{--c:#ff6b61}.wait{--c:#d29922}.unk{--c:#6e7b8b}</style></head><body class="$cls">
-<div class="top"><a class="back" href="/">&larr; Back</a><h1>$label</h1><div class="st">$word<small>$detail</small></div></div>
+<div class="top"><a class="back" href="status.html">&larr; Back</a><h1>$label</h1><div class="st">$word<small>$detail</small></div></div>
 <div class="cols"><div><h2>Last 3 hours, newest first</h2><table>$rows</table></div>${extra:+<div>$extra</div>}</div>
 </body></html>
 DETAIL
@@ -140,7 +140,7 @@ DETAIL
 }
 
 page() {
-    local out=${LAB_WATCH_WWW:-$HOME/www}/index.html row name label okword badword now n cls word detail icon tiles='' bad=0
+    local out=${LAB_WATCH_WWW:-$HOME/www}/status.html row name label okword badword now n cls word detail icon tiles='' bad=0
     mkdir -p "${out%/*}"
     for row in "internet|Internet|Online|Offline" "lemongrab|lemongrab|Reachable|Down" \
                "pi|Raspberry Pi|Reachable|Down" "ups|UPS|On mains|On battery"; do
@@ -163,7 +163,7 @@ page() {
     local chip="All systems normal" mood=ok
     [ "$bad" -gt 0 ] && { mood=bad; chip="$bad problem$([ "$bad" -gt 1 ] && echo s)"; }
     cat >"$out.tmp" <<EOF
-<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="60">
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="300;url=/">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Homelab</title>
 <style>
 *{box-sizing:border-box;margin:0}
@@ -194,13 +194,14 @@ a{color:inherit;text-decoration:none}
 .ok{--c:#3fb950}.wait{--c:#d29922}.unk{--c:#6e7b8b}
 .bad{--c:#ff6b61;background:#2a1517;border-color:#5c2326;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 4vh #f8514955}}
-footer{font-size:3vh;color:#6e7b8b;display:flex;justify-content:space-between}
+footer{font-size:3vh;color:#6e7b8b;display:flex;justify-content:space-between;align-items:center}
+.fun{display:flex;gap:1.5vw}.fun a{font-size:3.4vh;color:#9fb0c3;padding:.8vh 2.2vh;border:1px solid #243041;border-radius:99px;background:#131a23}
 footer.stale{color:#d29922}
 </style></head><body class="mood-$mood">
 <header><div><h1>Homelab</h1><div class="chip">$chip</div></div>
 <div class="clock"><b id="t">$(date +%H:%M)</b><span id="d">$(date '+%A %-d %B')</span></div></header>
 <main>$tiles</main>
-<footer id="f" data-ts="$(date +%s)"><span id="s">Checked $(date +%H:%M) by the phone · every 5 min</span><span>bars: last 3 h, one per check</span></footer>
+<footer id="f" data-ts="$(date +%s)"><span id="s">Checked $(date +%H:%M) by the phone · every 5 min</span><span class="fun"><a href="http://$LEMONGRAB:8103/dots">Heartbeat</a><a href="http://$LEMONGRAB:8103/pet">Lemmy</a></span><span>bars: last 3 h, one per check</span></footer>
 <script>
 function tick(){var n=new Date(),p=function(x){return(x<10?"0":"")+x};
 document.getElementById("t").textContent=p(n.getHours())+":"+p(n.getMinutes());
@@ -210,6 +211,18 @@ tick();setInterval(tick,10000);
 </script></body></html>
 EOF
     mv "$out.tmp" "$out"
+    # Home page (the kiosk's home URL): Lemmy on lemongrab is the main screen, but
+    # only when lemongrab answers and the phone's own checks are all fine.
+    # Otherwise the status page, so an outage is never hidden behind the pet.
+    cat >"${out%/*}/index.html.tmp" <<HOME
+<!doctype html><html><head><meta charset="utf-8"><title>Homelab</title></head><body style="background:#0b0f15">
+<script>
+function go(u){location.replace(u)}
+if($bad)go("status.html");else{var x=new XMLHttpRequest();x.open("GET","http://$LEMONGRAB:8103/pet.json");x.timeout=4000;
+x.onload=function(){go("http://$LEMONGRAB:8103/pet")};x.onerror=x.ontimeout=function(){go("status.html")};x.send()}
+</script></body></html>
+HOME
+    mv "${out%/*}/index.html.tmp" "${out%/*}/index.html"
 }
 
 check internet  "Internet down (seen from phone)" "Internet back"        up 1.1.1.1

@@ -29,7 +29,8 @@ Single source of truth for which service uses which host port. Check this (and r
 | 8099  | FreshRSS          | rss.gmojsoski.com                 |
 | 8101  | Cal               | cal.gmojsoski.com (Postgres container-internal) |
 | 8102  | Tarpit            | shame.gmojsoski.com + scanner paths on all hosts |
-| 8103+ | —                 | available                         |
+| 8103  | Lab screen        | LAN only: A10 phone main screen (/pet) + heartbeat (/dots) |
+| 8104+ | —                 | available                         |
 | 5555  | ADB (emulator)    | 127.0.0.1 only                    |
 | 9000  | Portainer         | internal only                     |
 | 9443  | Portainer HTTPS   | internal only                     |

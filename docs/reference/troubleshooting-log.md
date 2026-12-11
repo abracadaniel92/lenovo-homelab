@@ -5,6 +5,34 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-11] Lab screen: Lemmy the lab pet + DNS heartbeat for the A10
+
+**Goal:** fun build ideas 2 and 3. Owner: the pet plus lemongrab's health is the
+phone's main screen; the four-tile status page and the heartbeat are secondary.
+Heartbeat as dots, no sound.
+
+**Change (live, runs from the repo like Caddy):** new `docker/labscreen/`
+(`labscreen.py` stdlib Python, `pet.html`, `dots.html`, compose; host port 8103,
+LAN only, no Caddy/tunnel). Non-root, read-only; mounts `scripts/backup.d` and
+`scripts/ntfy_topic_url` and the two backup roots read-only.
+- `/pet` + `/pet.json`: CPU %, RAM %, temp, load, uptime (host `/proc`, `/sys`),
+  free space on root, /home, 1 TB, UPS status (NUT on 172.17.0.1:3493), backup
+  freshness with each `backup.d` conf's own MAX_AGE_HOURS. Mood: sick on stale
+  backups, scared on battery, hot >= 75 °C, stuffed at disk >= 85 % or RAM >= 90 %.
+  Sick for 3 days: dies, one ntfy funeral; fresh backups again: a new egg
+  (ntfy). State in `docker/labscreen/data/pet.json` (/home NVMe).
+- `/dns.json` + `/dots`: polls the Pi-hole v6 API every 2 s and keeps only
+  (time, category): Netflix, TikTok, Windows Update, YouTube, blocked, other.
+  Needs `PIHOLE_PASSWORD=<app password>` in `docker/labscreen/.env` (gitignored).
+- Phone side: see the phone log, same date.
+
+**Verification:** `python3 labscreen.py --selftest` ok (categories, pet
+life cycle incl. one funeral and rebirth, moods); `/pet.json` real values;
+phone fetches it (200); screenshot of the A10 shows the main screen fitting
+869x411 CSS px.
+
+**Open:** Pi-hole app password not set yet, so the heartbeat shows no dots.
+
 ## [2026-12-11] Bot tarpit made public: scanner paths trapped, shame.gmojsoski.com
 
 **Goal:** owner approved going public for the tarpit added earlier today.

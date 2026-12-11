@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="600;url=http://127.0.0.1:8080/">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Heartbeat</title>
+<!-- Sized for the A10 in landscape (about 869x411 CSS px): everything in vh. -->
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{background:#0b0f15;color:#e6edf3;font-family:Roboto,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;padding:3vh 3vw;gap:3vw;pointer-events:none}
+header{top:0;justify-content:space-between}footer{bottom:0;justify-content:center;flex-wrap:wrap;gap:1vh 3.5vw}
+a{pointer-events:auto;color:#9fb0c3;text-decoration:none;font-size:3.8vh;padding:1.2vh 2.4vh;border:1px solid #243041;border-radius:99px;background:#131a23cc}
+h1{font-size:4.6vh;font-weight:300;letter-spacing:.08em;text-transform:uppercase;color:#9fb0c3}
+.rate{text-align:right}.rate b{display:block;font-size:11vh;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+.rate span{font-size:3.2vh;color:#8b98a8}
+footer span{font-size:3.4vh;color:#9fb0c3;display:flex;align-items:center;gap:1vh;font-variant-numeric:tabular-nums}
+footer i{width:2.2vh;height:2.2vh;border-radius:50%;background:var(--c)}
+#msg{position:fixed;left:0;right:0;top:45vh;text-align:center;font-size:4vh;color:#d29922}
+</style></head><body>
+<canvas id="c"></canvas>
+<header><div style="display:flex;align-items:center;gap:3vw"><a href="pet">&larr; Lemmy</a><h1>The house's heartbeat</h1></div>
+<div class="rate"><b id="r">0</b><span>DNS lookups / min</span></div></header>
+<div id="msg"></div>
+<footer id="legend"></footer>
+<script>
+var C={netflix:"#e50914",tiktok:"#25f4ee",windows:"#3b8eea",youtube:"#ff9f1a",blocked:"#ff6b61",other:"#8b98a8"},
+ N={netflix:"Netflix",tiktok:"TikTok",windows:"Windows Update",youtube:"YouTube",blocked:"Blocked",other:"Everything else"},
+ cv=document.getElementById("c"),g=cv.getContext("2d"),live=[],seen=[],since=0,fails=0,dpr=window.devicePixelRatio||1;
+function size(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}size();addEventListener("resize",size);
+function spawn(cat){var h=cv.height,w=cv.width,big=cat!="other";
+ live.push({c:cat,x:w*(.04+.92*Math.random()),y:h*(.22+.56*Math.random()),r:h*(big?.022:.009),t:performance.now()});
+ seen.push([Date.now(),cat])}
+function draw(now){g.clearRect(0,0,cv.width,cv.height);
+ live=live.filter(function(d){var a=(now-d.t)/1000;if(a>8)return false;
+  var o=1-a/8,grow=Math.min(1,a*4);g.globalAlpha=o;g.fillStyle=g.strokeStyle=C[d.c];g.lineWidth=d.r*.35;
+  g.beginPath();g.arc(d.x,d.y,d.r*grow,0,7);d.c=="blocked"?g.stroke():g.fill();
+  if(d.c!="other"&&a<1.2){g.globalAlpha=(1.2-a)/1.2*.6;g.lineWidth=dpr;g.beginPath();g.arc(d.x,d.y,d.r*(1+a*3),0,7);g.stroke()}
+  return true});g.globalAlpha=1;requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+function legend(){var cut=Date.now()-600000,n={};seen=seen.filter(function(s){return s[0]>cut});
+ seen.forEach(function(s){n[s[1]]=(n[s[1]]||0)+1});
+ document.getElementById("r").textContent=seen.filter(function(s){return s[0]>Date.now()-60000}).length;
+ document.getElementById("legend").innerHTML=Object.keys(C).map(function(k){
+  return '<span style="--c:'+C[k]+'"><i></i>'+N[k]+" "+(n[k]||0)+"</span>"}).join("")+'<span>(last 10 min)</span>'}
+legend();setInterval(legend,5000);
+function poll(){var x=new XMLHttpRequest();x.open("GET","dns.json?since="+since);x.timeout=5000;
+ x.onload=function(){fails=0;var j=JSON.parse(x.responseText);
+  document.getElementById("msg").textContent=j.error?"Pi-hole: "+j.error:"";
+  if(!since){since=j.now;return}  // first call: start from now, no backlog burst
+  j.q.forEach(function(q){since=Math.max(since,q[0]);
+   setTimeout(function(){spawn(q[1])},Math.max(0,(q[0]-j.now+4)*1000))})};  // replay with a 4 s delay, original spacing
+ x.onerror=x.ontimeout=function(){if(++fails>=15)location.href="http://127.0.0.1:8080/";  // lemongrab gone: show the dashboard
+  document.getElementById("msg").textContent="lemongrab not answering"};x.send()}
+poll();setInterval(poll,2000);
+</script></body></html>

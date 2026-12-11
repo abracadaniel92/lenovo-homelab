@@ -7,4 +7,6 @@ Brainstorm: the craziest legal thing to build with the current setup. Not meant 
 3. **Lab Tamagotchi.** A creature on the A10 whose mood follows CPU temp, free disk, UPS battery and last good backup. Failed backups make it sick; after a few days it dies and ntfy sends a funeral notice.
 4. **Ten-year photo clock.** The A10 shows an Immich photo from this same day and hour, 1 to 10 years ago. LAN only.
 
+Status 2026-12-11: 1 live (`docker/tarpit/`, shame.gmojsoski.com); 2 and 3 live on the A10 as one main screen (`docker/labscreen/`), dots instead of sound.
+
 Recommendation: the tarpit (cheap to run, actually slows attackers, good blog post).

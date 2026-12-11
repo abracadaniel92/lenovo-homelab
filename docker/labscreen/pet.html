@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!-- Main screen of the A10. Every 5 min hand back to the phone's home page, which
+     re-checks the phone's own probes and shows the status page if anything is down. -->
+<meta http-equiv="refresh" content="300;url=http://127.0.0.1:8080/">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lemmy</title>
+<!-- Sized for the A10 in landscape (about 869x411 CSS px): everything in vh. -->
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(120% 140% at 0% 0%,#18212d 0%,#0b0f15 60%);color:#e6edf3;
+ font-family:Roboto,system-ui,sans-serif;display:grid;grid-template-columns:36fr 64fr;gap:2.5vw;padding:3.5vh 3vw}
+a{color:inherit;text-decoration:none}
+.left{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+svg{width:100%;flex:1;min-height:0}
+.name{font-size:4.4vh;color:#9fb0c3;margin-top:1vh}.name b{color:var(--c);font-weight:500;text-transform:capitalize}
+.say{font-size:3.2vh;color:#8b98a8;text-align:center;margin-top:.8vh;min-height:3.8vh}
+.right{display:flex;flex-direction:column;gap:2.2vh;min-height:0}
+header{display:flex;justify-content:space-between;align-items:flex-end}
+h1{font-size:5vh;font-weight:300;letter-spacing:.08em;text-transform:uppercase;color:#9fb0c3}
+h1 small{display:block;font-size:3vh;letter-spacing:0;text-transform:none;color:#6e7b8b;margin-top:.6vh}
+.clock{font-size:10vh;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+main{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:1.6vh 1.4vw;min-height:0}
+.t{background:#131a23;border:1px solid #243041;border-radius:2vh;padding:1.6vh 1.4vw;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.t:before{content:"";position:absolute;inset:0 auto 0 0;width:.8vh;background:var(--c)}
+.t span{font-size:2.8vh;color:#8b98a8}.t b{font-size:5.4vh;font-weight:500;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t b small{font-size:2.8vh;color:#8b98a8;font-weight:400}
+.bar{height:1vh;border-radius:1vh;background:#243041}.bar i{display:block;height:100%;border-radius:1vh;background:var(--c)}
+.wide{grid-column:span 2}
+#hbw{display:block;position:relative;height:13vh;background:#131a23;border:1px solid #243041;border-radius:2vh;overflow:hidden;flex:none}
+#hb{width:100%;height:100%}
+nav{display:flex;gap:1.4vw;justify-content:flex-end;align-items:center}
+nav span{margin-right:auto;font-size:3vh;color:#8b98a8}nav span b{color:#e6edf3;font-weight:500}
+nav a{font-size:3.4vh;color:#9fb0c3;padding:1vh 2.4vh;border:1px solid #243041;border-radius:99px;background:#131a23}
+.ok{--c:#3fb950}.warn{--c:#d29922}.bad{--c:#ff6b61}.unk{--c:#6e7b8b}
+.happy{--c:#3fb950}.hot{--c:#ff8c42}.stuffed{--c:#d29922}.scared{--c:#7aa2f7}.sick{--c:#a3be3c}.dead{--c:#6e7b8b}
+.bounce{animation:b 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes b{50%{transform:translateY(-6%) scaleY(1.03)}}
+.shake{animation:s .25s linear infinite}@keyframes s{25%{transform:translateX(-1.5%)}75%{transform:translateX(1.5%)}}
+.sway{animation:w 4s ease-in-out infinite;transform-origin:50% 100%}@keyframes w{50%{transform:rotate(-3deg)}}
+.drip{animation:d 1.4s ease-in infinite}@keyframes d{to{transform:translateY(12px);opacity:0}}
+</style></head><body>
+<div class="left"><svg id="pet" viewBox="0 0 200 170"></svg>
+<div class="name" id="n">Lemmy</div><div class="say" id="say"></div></div>
+<div class="right">
+<header><h1>lemongrab<small id="up">&nbsp;</small></h1><div class="clock" id="clk"></div></header>
+<main id="tiles"></main>
+<a id="hbw" href="dots"><canvas id="hb"></canvas></a>
+<nav><span>&#9829; <b id="rate">0</b> DNS lookups/min <i id="hberr"></i></span><a href="http://127.0.0.1:8080/status.html">Status</a><a href="dots">Heartbeat</a></nav>
+</div>
+<script>
+var SAY={happy:"All good. Backups fresh, disks roomy, power steady.",hot:"Phew, it's hot in here.",
+ stuffed:"I ate too much. Disk or memory is nearly full.",scared:"The power went out! I'm on battery.",
+ sick:"I don't feel well. My backups are old.",dead:"Fix the backups and a new egg hatches."},fails=0;
+function face(m,gen){
+ if(m=="dead")return '<g class="sway"><path d="M55 165V70a45 45 0 0 1 90 0v95z" fill="#2a313c" stroke="#6e7b8b" stroke-width="3"/>'+
+  '<text x="100" y="95" text-anchor="middle" font-size="22" fill="#9fb0c3" font-family="serif">RIP</text>'+
+  '<text x="100" y="122" text-anchor="middle" font-size="14" fill="#8b98a8">Lemmy #'+gen+'</text></g>'+
+  '<path d="M20 166h160" stroke="#3a4656" stroke-width="4"/>';
+ var c=getComputedStyle(document.documentElement).getPropertyValue("--c"),w=m=="stuffed"?80:62,
+  eyes={happy:'<path d="M78 82q8-9 16 0M106 82q8-9 16 0" stroke="#0b0f15" stroke-width="4" fill="none" stroke-linecap="round"/>',
+   hot:'<circle cx="86" cy="82" r="5"/><circle cx="114" cy="82" r="5"/>',
+   stuffed:'<path d="M79 84h14M107 84h14" stroke="#0b0f15" stroke-width="4" stroke-linecap="round"/>',
+   scared:'<circle cx="86" cy="80" r="9" fill="#fff"/><circle cx="114" cy="80" r="9" fill="#fff"/><circle cx="86" cy="80" r="3.5"/><circle cx="114" cy="80" r="3.5"/>',
+   sick:'<path d="M78 84q8 5 16 0M106 84q8 5 16 0" stroke="#0b0f15" stroke-width="4" fill="none" stroke-linecap="round"/>'}[m],
+  mouth={happy:'<path d="M84 104q16 16 32 0" stroke="#0b0f15" stroke-width="4" fill="none" stroke-linecap="round"/>',
+   hot:'<ellipse cx="100" cy="110" rx="9" ry="11"/>',
+   stuffed:'<path d="M88 108h24" stroke="#0b0f15" stroke-width="4" stroke-linecap="round"/><circle cx="68" cy="98" r="9" fill="#fff3"/><circle cx="132" cy="98" r="9" fill="#fff3"/>',
+   scared:'<circle cx="100" cy="112" r="6"/>',
+   sick:'<path d="M84 112q8-8 16 0t16 0" stroke="#0b0f15" stroke-width="4" fill="none" stroke-linecap="round"/>'}[m],
+  extra={happy:'<circle cx="70" cy="100" r="7" fill="#ff8fa3" opacity=".6"/><circle cx="130" cy="100" r="7" fill="#ff8fa3" opacity=".6"/>',
+   hot:'<path class="drip" d="M148 60q6 10 0 14q-6-4 0-14z" fill="#7dd3fc"/>',
+   sick:'<text x="138" y="52" font-size="16" fill="#9fb0c3">z</text><text x="150" y="38" font-size="12" fill="#9fb0c3">z</text>',
+   scared:'',stuffed:''}[m],
+  anim={happy:"bounce",scared:"shake",sick:"sway",hot:"",stuffed:""}[m];
+ return '<ellipse cx="100" cy="164" rx="'+(w+6)+'" ry="5" fill="#000" opacity=".35"/><g class="'+anim+'"><path d="M'+(100-w)+' 160q-4-'+
+  '120 '+w+'-120t'+w+' 120z" fill="'+c+'"/><g fill="#0b0f15">'+eyes+mouth+'</g>'+extra+'</g>'}
+function lvl(v,warn,bad){return v==null?"unk":v>=bad?"bad":v>=warn?"warn":"ok"}
+function tile(label,val,cls,pct,wide){return '<div class="t '+cls+(wide?' wide':'')+'"><span>'+label+'</span><b>'+val+'</b>'+
+ (pct==null?"":'<div class="bar"><i style="width:'+Math.min(100,pct)+'%"></i></div>')+'</div>'}
+function pct(label,v,warn,bad){return tile(label,v==null?"?":v+'<small> %</small>',lvl(v,warn,bad),v)}
+function show(p){var m=p.mood||"happy";document.documentElement.className=m;
+ document.getElementById("pet").innerHTML=face(m,p.generation||1);
+ var age=Math.floor(((p.dead||p.now)-p.born)/86400);
+ document.getElementById("n").innerHTML="Lemmy #"+(p.generation||1)+" is <b>"+(m=="dead"?"gone":m)+"</b> · "+age+" day"+(age==1?"":"s")+" old";
+ document.getElementById("say").textContent=SAY[m];
+ var u=p.uptime||0;document.getElementById("up").textContent="up "+Math.floor(u/86400)+" d "+Math.floor(u%86400/3600)+" h · load "+p.load;
+ var d=p.disks||{},ups=p.ups||"unknown",st=p.stale||[],onb=/OB|LB/.test(ups);
+ document.getElementById("tiles").innerHTML=
+  pct("CPU",p.cpu,70,90)+pct("Memory",p.ram,80,90)+
+  tile("Temperature",p.temp==null?"?":Math.round(p.temp)+'<small> °C</small>',lvl(p.temp,65,75),p.temp)+
+  pct("Disk: root",d.root,75,85)+pct("Disk: home",d.home,75,85)+pct("Disk: 1 TB",d["1tb"],75,85)+
+  tile("UPS",onb?"on battery":ups=="unknown"?"?":"on mains",onb?"bad":ups=="unknown"?"unk":"ok")+
+  tile("Backups",st.length?"old: "+st.join(", "):"all fresh",st.length?"bad":"ok",null,1)}
+function clock(){var t=new Date(),z=function(x){return(x<10?"0":"")+x};
+ document.getElementById("clk").textContent=z(t.getHours())+":"+z(t.getMinutes())}
+clock();setInterval(clock,10000);
+function poll(){var x=new XMLHttpRequest();x.open("GET","pet.json");x.timeout=5000;
+ x.onload=function(){fails=0;var p=JSON.parse(x.responseText);if(p.mood)show(p)};
+ x.onerror=x.ontimeout=function(){if(++fails>=3)location.href="http://127.0.0.1:8080/status.html"};x.send()}  // lemongrab gone: status page
+poll();setInterval(poll,30000);
+// Mini heartbeat: same feed as /dots, one fading dot per DNS lookup, 4 s behind.
+var C={netflix:"#e50914",tiktok:"#25f4ee",windows:"#3b8eea",youtube:"#ff9f1a",blocked:"#ff6b61",other:"#8b98a8"},
+ cv=document.getElementById("hb"),g=cv.getContext("2d"),live=[],seen=[],since=0,dpr=window.devicePixelRatio||1;
+function size(){cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr}size();addEventListener("resize",size);
+function draw(now){g.clearRect(0,0,cv.width,cv.height);
+ live=live.filter(function(d){var a=(now-d.t)/1000;if(a>6)return false;g.globalAlpha=1-a/6;
+  g.fillStyle=g.strokeStyle=C[d.c];g.lineWidth=d.r*.35;g.beginPath();g.arc(d.x,d.y,d.r*Math.min(1,a*4),0,7);
+  d.c=="blocked"?g.stroke():g.fill();return true});g.globalAlpha=1;requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+function spawn(c){var h=cv.height;live.push({c:c,x:cv.width*(.02+.96*Math.random()),y:h*(.2+.6*Math.random()),
+ r:h*(c=="other"?.06:.13),t:performance.now()});seen.push(Date.now())}
+setInterval(function(){var cut=Date.now()-60000;seen=seen.filter(function(s){return s>cut});
+ document.getElementById("rate").textContent=seen.length},5000);
+function hbpoll(){var x=new XMLHttpRequest();x.open("GET","dns.json?since="+since);x.timeout=5000;
+ x.onload=function(){var j=JSON.parse(x.responseText);document.getElementById("hberr").textContent=j.error?"(Pi-hole: "+j.error+")":"";
+  if(!since){since=j.now;return}
+  j.q.forEach(function(q){since=Math.max(since,q[0]);setTimeout(function(){spawn(q[1])},Math.max(0,(q[0]-j.now+4)*1000))})};x.send()}
+hbpoll();setInterval(hbpoll,2000);
+</script></body></html>
