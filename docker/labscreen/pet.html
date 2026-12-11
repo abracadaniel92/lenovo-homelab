@@ -52,40 +52,44 @@ var SAY={happy:"All good. Backups fresh, disks roomy, power steady.",hot:"Phew, 
  stuffed:"I ate too much. Disk or memory is nearly full.",scared:"The power went out! I'm on battery.",
  sick:"I don't feel well. My backups are old.",dead:"Fix the backups and a new egg hatches."},fails=0;
 function face(m,gen){
- // Lemmy is a Siamese cat: cream coat, dark brown points (ears, mask, paws, tail), blue eyes.
+ // Lemmy is a Siamese cat: cream coat, points (ears, mask, paws, tail) that fade in softly, blue almond eyes.
  if(m=="dead")return '<g class="sway"><path d="M55 165V70a45 45 0 0 1 90 0v95z" fill="#2a313c" stroke="#6e7b8b" stroke-width="3"/>'+
   '<text x="100" y="95" text-anchor="middle" font-size="22" fill="#9fb0c3" font-family="serif">RIP</text>'+
   '<text x="100" y="118" text-anchor="middle" font-size="14" fill="#8b98a8">Lemmy #'+gen+'</text>'+
   '<g fill="#8b98a8"><ellipse cx="100" cy="142" rx="7" ry="6"/><circle cx="91" cy="132" r="3"/><circle cx="98" cy="128" r="3"/><circle cx="105" cy="129" r="3"/><circle cx="111" cy="134" r="3"/></g></g>'+
   '<path d="M20 166h160" stroke="#3a4656" stroke-width="4"/>';
- var coat="#efe3cf",pt="#4a3328",blue="#6fb7e8",w=m=="stuffed"?66:50,
-  open='<ellipse cx="86" cy="72" rx="7" ry="5" fill="'+blue+'"/><ellipse cx="114" cy="72" rx="7" ry="5" fill="'+blue+'"/>'+
-   '<ellipse cx="86" cy="72" rx="1.6" ry="4.4" fill="#111"/><ellipse cx="114" cy="72" rx="1.6" ry="4.4" fill="#111"/>',
-  eyes={happy:'<path d="M80 74q6-7 12 0M108 74q6-7 12 0" stroke="'+coat+'" stroke-width="3" fill="none" stroke-linecap="round"/>',
-   hot:open,
-   stuffed:open+'<path d="M78 70h16M106 70h16" stroke="'+pt+'" stroke-width="5"/>',
-   scared:'<circle cx="86" cy="71" r="9" fill="'+blue+'"/><circle cx="114" cy="71" r="9" fill="'+blue+'"/><circle cx="86" cy="71" r="5.5" fill="#111"/><circle cx="114" cy="71" r="5.5" fill="#111"/>',
-   sick:'<path d="M80 74q6 4 12 0M108 74q6 4 12 0" stroke="'+blue+'" stroke-width="3" fill="none" stroke-linecap="round"/>'}[m],
-  ln=' stroke="'+coat+'" stroke-width="2" fill="none" stroke-linecap="round"',
-  mouth={happy:'<path d="M100 89q-5 6-10 2M100 89q5 6 10 2"'+ln+'/>',
-   hot:'<path d="M95 92q5 13 10 0z" fill="#e57a8a"/><path d="M100 89q-5 5-10 2M100 89q5 5 10 2"'+ln+'/>',
-   stuffed:'<path d="M92 92h16"'+ln+'/>',
-   scared:'<circle cx="100" cy="94" r="3.5"'+ln+'/>',
-   sick:'<path d="M90 95q5-4 10 0t10 0"'+ln+'/>'}[m],
-  extra={happy:'',hot:'<path class="drip" d="M150 44q6 10 0 14q-6-4 0-14z" fill="#7dd3fc"/>',
-   sick:'<text x="140" y="40" font-size="16" fill="#9fb0c3">z</text><text x="152" y="26" font-size="12" fill="#9fb0c3">z</text>',
-   scared:'',stuffed:''}[m],
-  anim={happy:"bounce",scared:"shake",sick:"sway",hot:"",stuffed:""}[m],
-  ears=m=="scared"?'<path d="M64 58L60 34L90 44Z M136 58L140 34L110 44Z" fill="'+pt+'"/>'   // flattened back
-   :'<path d="M64 56L70 18L94 40Z M136 56L130 18L106 40Z" fill="'+pt+'"/><path d="M70 48L73 28L86 40Z M130 48L127 28L114 40Z" fill="#c98f8f" opacity=".5"/>';
- return '<ellipse cx="100" cy="166" rx="'+(w+18)+'" ry="4" fill="#000" opacity=".35"/><g class="'+anim+'">'+
-  '<path class="tail" d="M'+(100+w-8)+' 158q40 0 34-46" stroke="'+pt+'" stroke-width="10" fill="none" stroke-linecap="round"/>'+
-  '<ellipse cx="100" cy="128" rx="'+w+'" ry="38" fill="'+coat+'"/>'+
-  '<ellipse cx="84" cy="161" rx="11" ry="6" fill="'+pt+'"/><ellipse cx="116" cy="161" rx="11" ry="6" fill="'+pt+'"/>'+
-  ears+'<circle cx="100" cy="72" r="40" fill="'+coat+'"/>'+
-  '<ellipse cx="100" cy="82" rx="27" ry="22" fill="'+pt+'" opacity=".9"/>'+
-  '<g stroke="#cfc6b8" stroke-width="1.3" opacity=".8"><path d="M80 88L48 82M80 92L50 94M120 88L152 82M120 92L150 94"/></g>'+
-  eyes+'<path d="M96 85h8l-4 4z" fill="#d98c8c"/>'+mouth+extra+'</g>'}
+ var mask="#4a352b",lite="#efe3d2",s=m=="stuffed"?14:0,
+  defs='<defs><radialGradient id="lf" cx="50%" cy="66%" r="58%"><stop offset="0" stop-color="#35261f"/><stop offset=".34" stop-color="'+mask+'"/>'+
+   '<stop offset=".62" stop-color="#b39a83"/><stop offset=".82" stop-color="#f3eadc"/></radialGradient>'+
+   '<linearGradient id="lp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35261f"/><stop offset="1" stop-color="#6e5040"/></linearGradient>'+
+   '<linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6eee2"/><stop offset=".75" stop-color="#e9dac3"/><stop offset="1" stop-color="#a98d74"/></linearGradient></defs>',
+  almond=function(x){return '<path d="M'+(x-10)+' 66Q'+x+' 55 '+(x+10)+' 66Q'+x+' 73 '+(x-10)+' 66Z" fill="#7cc4f0"/>'+
+   '<ellipse cx="'+x+'" cy="66" rx="2.2" ry="5.2" fill="#0d1b2a"/><circle cx="'+(x+3)+'" cy="63" r="1.7" fill="#fff"/>'},
+  lid=function(x){return '<path d="M'+(x-11)+' 66.5Q'+x+' 54 '+(x+11)+' 66.5Z" fill="'+mask+'"/>'},
+  closed=function(x,up){return '<path d="M'+(x-9)+' 67Q'+x+' '+(up?59:72)+' '+(x+9)+' 67" stroke="'+lite+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>'},
+  eyes={happy:closed(83,1)+closed(117,1),hot:almond(83)+almond(117),stuffed:almond(83)+almond(117)+lid(83)+lid(117),
+   scared:'<circle cx="83" cy="65" r="9.5" fill="#7cc4f0"/><circle cx="117" cy="65" r="9.5" fill="#7cc4f0"/>'+
+    '<circle cx="83" cy="65" r="6.5" fill="#0d1b2a"/><circle cx="117" cy="65" r="6.5" fill="#0d1b2a"/><circle cx="86" cy="62" r="2" fill="#fff"/><circle cx="120" cy="62" r="2" fill="#fff"/>',
+   sick:closed(83,0)+closed(117,0)}[m],
+  ln=' stroke="'+lite+'" stroke-width="1.6" fill="none" stroke-linecap="round"',
+  mouth={happy:'<path d="M100 83q-3.5 4.5-7 1.5M100 83q3.5 4.5 7 1.5"'+ln+'/>',
+   hot:'<path d="M96 85q4 11 8 0z" fill="#e88a98"/><path d="M100 83q-3.5 3.5-7 1.5M100 83q3.5 3.5 7 1.5"'+ln+'/>',
+   stuffed:'<path d="M94 86h12"'+ln+'/>',scared:'<ellipse cx="100" cy="87" rx="2.6" ry="3.2"'+ln+'/>',
+   sick:'<path d="M93 88q3.5-3 7 0t7 0"'+ln+'/>'}[m],
+  extra={hot:'<path class="drip" d="M148 36q6 10 0 14q-6-4 0-14z" fill="#7dd3fc"/>',
+   sick:'<text x="144" y="34" font-size="15" fill="#9fb0c3">z</text><text x="155" y="22" font-size="11" fill="#9fb0c3">z</text>'}[m]||"",
+  anim={happy:"bounce",scared:"shake",sick:"sway"}[m]||"",
+  ear=m=="scared"?'<path d="M60 58Q52 38 58 32Q78 38 88 46Z M140 58Q148 38 142 32Q122 38 112 46Z" fill="url(#lp)"/>'
+   :'<path d="M60 52Q58 24 68 14Q84 24 92 36Z M140 52Q142 24 132 14Q116 24 108 36Z" fill="url(#lp)"/>'+
+    '<path d="M67 44Q67 28 71 22Q80 30 84 38Z M133 44Q133 28 129 22Q120 30 116 38Z" fill="#c48f88" opacity=".35"/>';
+ return defs+'<ellipse cx="100" cy="166" rx="'+(52+s)+'" ry="4" fill="#000" opacity=".35"/><g class="'+anim+'">'+
+  '<path class="tail" d="M'+(132+s)+' 160C'+(166+s)+' 158 '+(170+s)+' 122 '+(154+s)+' 104" stroke="url(#lp)" stroke-width="11" fill="none" stroke-linecap="round"/>'+
+  '<path d="M'+(60-s)+' 166C'+(54-s)+' 122 '+(70-s/2)+' 92 100 92C'+(130+s/2)+' 92 '+(146+s)+' 122 '+(140+s)+' 166Z" fill="url(#lb)"/>'+
+  '<ellipse cx="100" cy="128" rx="'+(20+s/2)+'" ry="24" fill="#fbf6ee" opacity=".55"/>'+
+  '<ellipse cx="85" cy="163" rx="12" ry="6.5" fill="url(#lp)"/><ellipse cx="115" cy="163" rx="12" ry="6.5" fill="url(#lp)"/>'+
+  ear+'<ellipse cx="100" cy="68" rx="45" ry="38" fill="url(#lf)"/>'+
+  '<g stroke="'+lite+'" stroke-width="1" opacity=".55"><path d="M78 80L50 75M78 84L52 87M122 80L150 75M122 84L148 87"/></g>'+
+  eyes+'<path d="M96.5 78.5h7l-3.5 4z" fill="#b97a7a"/>'+mouth+extra+'</g>'}
 function lvl(v,warn,bad){return v==null?"unk":v>=bad?"bad":v>=warn?"warn":"ok"}
 function tile(label,val,cls,pct,wide){return '<div class="t '+cls+(wide?' wide':'')+'"><span>'+label+'</span><b>'+val+'</b>'+
  (pct==null?"":'<div class="bar"><i style="width:'+Math.min(100,pct)+'%"></i></div>')+'</div>'}
