@@ -30,7 +30,7 @@ function spawn(cat){var h=cv.height,w=cv.width,big=cat!="other";
  live.push({c:cat,x:w*(.04+.92*Math.random()),y:h*(.22+.56*Math.random()),r:h*(big?.022:.009),t:performance.now()});
  seen.push([Date.now(),cat])}
 function draw(now){g.clearRect(0,0,cv.width,cv.height);
- live=live.filter(function(d){var a=(now-d.t)/1000;if(a>8)return false;
+ live=live.filter(function(d){var a=Math.max(0,(now-d.t)/1000);if(a>8)return false;
   var o=1-a/8,grow=Math.min(1,a*4);g.globalAlpha=o;g.fillStyle=g.strokeStyle=C[d.c];g.lineWidth=d.r*.35;
   g.beginPath();g.arc(d.x,d.y,d.r*grow,0,7);d.c=="blocked"?g.stroke():g.fill();
   if(d.c!="other"&&a<1.2){g.globalAlpha=(1.2-a)/1.2*.6;g.lineWidth=dpr;g.beginPath();g.arc(d.x,d.y,d.r*(1+a*3),0,7);g.stroke()}

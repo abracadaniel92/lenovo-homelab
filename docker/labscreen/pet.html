@@ -133,7 +133,7 @@ var C={netflix:"#e50914",tiktok:"#25f4ee",windows:"#3b8eea",youtube:"#ff9f1a",bl
 function size(){cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr)}size();addEventListener("resize",size);
 function draw(now){if(cv.width!==Math.round(cv.clientWidth*dpr))size();  // phone WebView may lay out after first measure
  g.clearRect(0,0,cv.width,cv.height);
- live=live.filter(function(d){var a=(now-d.t)/1000;if(a>6)return false;g.globalAlpha=1-a/6;
+ live=live.filter(function(d){var a=Math.max(0,(now-d.t)/1000);if(a>6)return false;g.globalAlpha=1-a/6;
   g.fillStyle=g.strokeStyle=C[d.c];g.lineWidth=d.r*.35;g.beginPath();g.arc(d.x,d.y,d.r*Math.min(1,a*4),0,7);
   d.c=="blocked"?g.stroke():g.fill();return true});g.globalAlpha=1;requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
