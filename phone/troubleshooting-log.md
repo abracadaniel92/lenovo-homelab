@@ -14,7 +14,7 @@ adb; page opened in Jelly with `am start -a VIEW`.
 
 **Gotcha:** `pgrep -f "busybox httpd"` inside an `ssh ... '...'` command
 matches the ssh shell's own command line, so the "already running?" guard
-skipped the start. Use `pgrep -x httpd` or just start it.
+skipped the start. Just start it (the boot script does).
 
 **Verification:** fake-outage test (lemongrab = 192.0.2.1): red "DOWN since",
 UPS grey "unknown", others green. Real page: four green boxes, screenshot via
