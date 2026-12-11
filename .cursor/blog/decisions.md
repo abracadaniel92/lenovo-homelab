@@ -5,6 +5,8 @@ candidate.
 
 | Date | Outcome | Candidate | Note or reason |
 |------|---------|-----------|----------------|
+| 2026-12-11 | Merged | phone-boot-loop-three-suspects into old-phone-lab-status-screen | Owner wants the whole day as one post |
+| 2026-12-11 | Approved (next) | old-phone-lab-status-screen | Post; drafted same day in portfolio_v2/blog/drafts |
 | 2026-12-10 | Approved (next) | reboot-left-29-containers-without-dns | Post; UPS TIL links to it |
 | 2026-12-10 | Approved (next) | ups-vendor-app-vs-nut | TIL; owner wants it posted soon, shutdown still untested (say so in the post) |
 | 2026-12-10 | Approved (soon) | local-build-a-major-behind | Post |

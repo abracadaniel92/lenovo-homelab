@@ -3,7 +3,7 @@
 **Angle:** A drawer phone can become an always-on lab monitor and status screen in an
 afternoon, without root and without Docker, if you let the kernel and plain HTML do the work.
 
-**Image:** `assets/2026-12-11-phone-dashboard.png` (the landscape dashboard in the kiosk
+**Image:** `assets/2026-12-11-phone-dashboard.png` (copy in portfolio_v2 `public/blog/galaxy-a10-dashboard.png`) (the landscape dashboard in the kiosk
 app, owner's screenshot). Shows only hostnames already public in the repo; no IPs.
 
 **Story beats:**
@@ -39,10 +39,13 @@ app, owner's screenshot). Shows only hostnames already public in the repo; no IP
 the download screen: do not use those photos), the ntfy topic URL, home IPs and the Wi-Fi
 name. The dashboard image is fine as is.
 
-**Outline:** (filled in at approval)
+**Outline:** 1. Unlocking (vanishing toggle, hidden KG state, safe mode by accident) ·
+2. The flash (32-bit `a64`, 4 missing MB) · 3. The boot loop that wasn't Magisk ·
+4. No root, so `store_mode` · 5. Watching both ways · 6. The screen · 7. What I'd do differently.
+Merged in `2026-12-11-phone-boot-loop-three-suspects` (now section 3).
 
-**Effort:** (filled in at approval: `TIL` or `post`)
+**Effort:** post (~1300 words)
 
-**Priority:** (filled in at approval: `next`, `soon`, `someday`)
+**Priority:** next. Draft written 2026-12-11: `portfolio_v2/blog/drafts/galaxy-a10-homelab-status-screen-without-root.md` (one open QUESTION: where `store_mode` holds the battery).
 
 **Published:** (URL, once live)
