@@ -31,6 +31,13 @@ life cycle incl. one funeral and rebirth, moods); `/pet.json` real values;
 phone fetches it (200); screenshot of the A10 shows the main screen fitting
 869x411 CSS px.
 
+**Gotcha:** the HTML was first bind-mounted file by file. `sed -i` (and git)
+replace the file, so the container kept serving the old copy (same trap as the
+root Caddyfile). Now the whole folder is mounted read-only at `/app`.
+
+Lemmy is drawn as an original lemon (owner asked for the Adventure Time
+character; not used, it is someone else's copyrighted design).
+
 **Open:** Pi-hole app password not set yet, so the heartbeat shows no dots.
 
 ## [2026-12-11] Bot tarpit made public: scanner paths trapped, shame.gmojsoski.com

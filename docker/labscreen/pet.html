@@ -31,7 +31,7 @@ nav{display:flex;gap:1.4vw;justify-content:flex-end;align-items:center}
 nav span{margin-right:auto;font-size:3vh;color:#8b98a8}nav span b{color:#e6edf3;font-weight:500}
 nav a{font-size:3.4vh;color:#9fb0c3;padding:1vh 2.4vh;border:1px solid #243041;border-radius:99px;background:#131a23}
 .ok{--c:#3fb950}.warn{--c:#d29922}.bad{--c:#ff6b61}.unk{--c:#6e7b8b}
-.happy{--c:#3fb950}.hot{--c:#ff8c42}.stuffed{--c:#d29922}.scared{--c:#7aa2f7}.sick{--c:#a3be3c}.dead{--c:#6e7b8b}
+.happy{--c:#f2d24b}.hot{--c:#ff8c42}.stuffed{--c:#d29922}.scared{--c:#7aa2f7}.sick{--c:#a3be3c}.dead{--c:#6e7b8b}
 .bounce{animation:b 1.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes b{50%{transform:translateY(-6%) scaleY(1.03)}}
 .shake{animation:s .25s linear infinite}@keyframes s{25%{transform:translateX(-1.5%)}75%{transform:translateX(1.5%)}}
@@ -55,7 +55,7 @@ function face(m,gen){
   '<text x="100" y="95" text-anchor="middle" font-size="22" fill="#9fb0c3" font-family="serif">RIP</text>'+
   '<text x="100" y="122" text-anchor="middle" font-size="14" fill="#8b98a8">Lemmy #'+gen+'</text></g>'+
   '<path d="M20 166h160" stroke="#3a4656" stroke-width="4"/>';
- var c=getComputedStyle(document.documentElement).getPropertyValue("--c"),w=m=="stuffed"?80:62,
+ var c=getComputedStyle(document.documentElement).getPropertyValue("--c"),w=m=="stuffed"?86:72,
   eyes={happy:'<path d="M78 82q8-9 16 0M106 82q8-9 16 0" stroke="#0b0f15" stroke-width="4" fill="none" stroke-linecap="round"/>',
    hot:'<circle cx="86" cy="82" r="5"/><circle cx="114" cy="82" r="5"/>',
    stuffed:'<path d="M79 84h14M107 84h14" stroke="#0b0f15" stroke-width="4" stroke-linecap="round"/>',
@@ -71,8 +71,13 @@ function face(m,gen){
    sick:'<text x="138" y="52" font-size="16" fill="#9fb0c3">z</text><text x="150" y="38" font-size="12" fill="#9fb0c3">z</text>',
    scared:'',stuffed:''}[m],
   anim={happy:"bounce",scared:"shake",sick:"sway",hot:"",stuffed:""}[m];
- return '<ellipse cx="100" cy="164" rx="'+(w+6)+'" ry="5" fill="#000" opacity=".35"/><g class="'+anim+'"><path d="M'+(100-w)+' 160q-4-'+
-  '120 '+w+'-120t'+w+' 120z" fill="'+c+'"/><g fill="#0b0f15">'+eyes+mouth+'</g>'+extra+'</g>'}
+ return '<ellipse cx="100" cy="164" rx="'+(w+6)+'" ry="5" fill="#000" opacity=".35"/><g class="'+anim+'">'+
+  // An original lemon (Lemmy lives on "lemongrab"): oval body, a nub at each end, a leaf on top.
+  '<ellipse cx="'+(100-w-4)+'" cy="100" rx="10" ry="8" fill="'+c+'"/><ellipse cx="'+(100+w+4)+'" cy="100" rx="10" ry="8" fill="'+c+'"/>'+
+  '<ellipse cx="100" cy="100" rx="'+w+'" ry="58" fill="'+c+'"/>'+
+  '<g fill="#0b0f15" opacity=".12"><circle cx="70" cy="70" r="2"/><circle cx="132" cy="64" r="2"/><circle cx="140" cy="128" r="2"/><circle cx="62" cy="130" r="2"/></g>'+
+  '<path d="M100 43q2-10 4-14" stroke="#5b7a2e" stroke-width="4" stroke-linecap="round" fill="none"/>'+
+  '<path d="M103 32q16-16 36-10q-12 18-36 10z" fill="#4caf50"/><g fill="#0b0f15">'+eyes+mouth+'</g>'+extra+'</g>'}
 function lvl(v,warn,bad){return v==null?"unk":v>=bad?"bad":v>=warn?"warn":"ok"}
 function tile(label,val,cls,pct,wide){return '<div class="t '+cls+(wide?' wide':'')+'"><span>'+label+'</span><b>'+val+'</b>'+
  (pct==null?"":'<div class="bar"><i style="width:'+Math.min(100,pct)+'%"></i></div>')+'</div>'}

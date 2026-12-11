@@ -14,9 +14,9 @@ services:
     ports:
       - "8103:8080"
     volumes:
-      - ./labscreen.py:/app/labscreen.py:ro
-      - ./dots.html:/app/dots.html:ro
-      - ./pet.html:/app/pet.html:ro
+      # The folder, not single files: editors and git replace files (new inode),
+      # which a single-file bind mount never sees until a restart.
+      - ./:/app:ro
       - ./data:/data
       - ../../scripts/backup.d:/backup.d:ro
       - ../../scripts/ntfy_topic_url:/run/ntfy_topic_url:ro
