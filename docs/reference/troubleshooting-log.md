@@ -37,6 +37,8 @@ root Caddyfile). Now the whole folder is mounted read-only at `/app`.
 
 Lemmy is drawn as an original lemon (owner asked for the Adventure Time
 character; not used, it is someone else's copyrighted design).
+Later the same day: redrawn as the owner's Siamese cat (cream coat, dark
+points, blue eyes), all six moods checked in the browser.
 
 **Open:** Pi-hole app password not set yet, so the heartbeat shows no dots.
 
