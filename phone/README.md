@@ -2,8 +2,8 @@
 
 **Status (2026-12-11):** bootloader unlocked, TWRP in recovery, LineageOS 21
 GSI boots reliably, charge cap on (`store_mode`). No root (see below). No SIM,
-so SMS alerts are parked. Not done yet: Linux userspace (Termux), NUT client,
-monitoring. Log: `troubleshooting-log.md` (this folder).
+so SMS alerts are parked. Termux with key-only SSH starts on boot. Not done
+yet: DHCP reservation, NUT client, monitoring. Log: `troubleshooting-log.md` (this folder).
 
 ## What it is for
 
@@ -25,6 +25,8 @@ monitoring. Log: `troubleshooting-log.md` (this folder).
 | Encryption | **off**: `fileencryption=ice` removed from `/vendor/etc/fstab.exynos7884B` (original in `~/phone-flash/backup/`). Data on the phone is readable by anyone holding it |
 | Charge cap | `phone/system/store-mode.rc` in `/system/etc/init/`: sets Samsung `store_mode=1` at boot; the kernel then holds the battery around 60-70% |
 | Root | none. Magisk-in-recovery hangs (boots Android on TWRP's kernel); `adb root` kills the phone's USB until a restart |
+| Userspace (Linux) | Termux 0.118.3 + Termux:Boot 0.8.1, GitHub `armeabi-v7a` debug builds (termux/termux-app, termux/termux-boot). Mirror pinned to `packages-cf.termux.dev` |
+| SSH | `ssh -p 8022 192.168.1.62` (Termux user `u0_a212`), keys only: owner's key + `goce@lemongrab`. Started by `~/.termux/boot/start-sshd` (`termux-wake-lock; sshd`). IP is DHCP, not reserved yet |
 | System | LineageOS 21.0 TrebleDroid GSI by AndyYan, `a64_bvN` (SourceForge `andyyan-gsi`, folder `lineage-21-pre-qpr2-td`) |
 | vbmeta | blank, `--flags 2`, made with AOSP `avbtool.py` |
 | Knox | tripped (warranty bit 1). KG STATE was `Checking` after unlock |
@@ -54,6 +56,12 @@ Flashing files and `SHA256SUMS` live on lemongrab in `~/phone-flash/`
   `chcon u:object_r:system_file:s0` on new files.
 - `ro.adb.secure=0` on this GSI: adb needs no "Allow" tap. Keep wireless
   debugging off.
+- Termux packages can be driven from lemongrab without touching the phone:
+  the GitHub builds are debuggable, so `adb shell run-as com.termux ...` works
+  (set `HOME`, `PREFIX`, `PATH` to the Termux paths).
+- Termux and Termux:Boot are on the battery-optimisation whitelist
+  (`dumpsys deviceidle whitelist +com.termux`, `+com.termux.boot`) and allowed
+  to run in the background (`cmd appops set ... RUN_ANY_IN_BACKGROUND allow`).
 - Writing system from TWRP: `adb exec-in dd` drops the last few MB of the
   stream, and toybox `dd` needs `conv=notrunc` on a block device. Always
   compare the SHA-256 of the written partition before rebooting

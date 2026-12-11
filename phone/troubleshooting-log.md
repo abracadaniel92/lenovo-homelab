@@ -5,6 +5,31 @@ Same format as the lemongrab log at
 [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md).
 The IMEI and serial number are kept out of this public repo.
 
+## [2026-12-11] Termux with key-only SSH on boot
+
+**Goal:** a Linux userspace without root, reachable over SSH after any reboot.
+
+**Change:** Termux 0.118.3 (`armeabi-v7a`) and Termux:Boot 0.8.1 from the
+projects' GitHub releases; both SHA-256 match the release checksum files
+(hashes in `~/phone-flash/SHA256SUMS`). Setup wizard skipped over adb
+(`device_provisioned 1`, `user_setup_complete 1`). Configured from lemongrab
+via `adb shell run-as com.termux` (debuggable builds):
+- The auto-picked mirror (`mirrors.krnk.org`) refused connections, so
+  `apt` could not find `openssh`. Pinned `sources.list` to
+  `https://packages-cf.termux.dev/apt/termux-main stable main`.
+- `openssh`, `termux-services`; `PasswordAuthentication no`,
+  `KbdInteractiveAuthentication no`; `authorized_keys` = owner's key +
+  `goce@lemongrab` (not the restricted rrsync/tunnel keys).
+- `~/.termux/boot/start-sshd`: `termux-wake-lock; sshd`.
+- Doze whitelist and background appops for both apps.
+
+**Verification:** after `adb reboot`, with nobody touching the phone,
+`ssh -p 8022 192.168.1.62` from lemongrab logs in; password auth gives
+`Permission denied (publickey)`. `store_mode=1` survived the reboot.
+RAM: 1.7 GB total, ~690 MB available.
+
+**Open:** DHCP reservation for 192.168.1.62.
+
 ## [2026-12-11] Root attempt, boot loops, encryption off, charge cap
 
 **Goal:** root for an 80/70 charge limit (no SIM, so SMS is parked).
