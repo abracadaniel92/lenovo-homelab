@@ -9,8 +9,9 @@
 body{background:radial-gradient(120% 140% at 0% 0%,#18212d 0%,#0b0f15 60%);color:#e6edf3;
  font-family:Roboto,system-ui,sans-serif;display:grid;grid-template-columns:36fr 64fr;gap:2.5vw;padding:3.5vh 3vw}
 a{color:inherit;text-decoration:none}
-.left{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
-#pet{flex:1;min-height:0;aspect-ratio:1;max-width:100%;background-size:auto 100%;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
+.left{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+#win{position:absolute;top:6%;left:50%;transform:translateX(-50%);width:44%;image-rendering:pixelated;image-rendering:crisp-edges}
+#pet{position:relative;flex:1;min-height:0;aspect-ratio:1;max-width:100%;background-size:auto 100%;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
 .credit{font-size:2.2vh;color:#4b5868;margin-top:.6vh}
 .name{font-size:4.4vh;color:#9fb0c3;margin-top:1vh}.name b{color:var(--c);font-weight:500;text-transform:capitalize}
 .say{font-size:3.2vh;color:#8b98a8;text-align:center;margin-top:.8vh;min-height:3.8vh}
@@ -43,7 +44,7 @@ nav a{font-size:3.4vh;color:#9fb0c3;padding:1vh 2.4vh;border:1px solid #243041;b
 .hop{animation:hop 1.2s step-end infinite}.slow{animation:hop 2.4s step-end infinite}@keyframes hop{0%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .drip{animation:d 1.4s ease-in infinite}@keyframes d{to{transform:translateY(12px);opacity:0}}
 </style></head><body>
-<div class="left"><div id="pet"></div>
+<div class="left"><canvas id="win" width="40" height="34"></canvas><div id="pet"></div>
 <div class="name" id="n">Toshe</div><div class="say" id="say"></div><div class="credit">cat sprites by carysaurus</div></div>
 <div class="right">
 <header><h1>lemongrab<small id="up">&nbsp;</small></h1><div class="clock" id="clk"></div></header>
@@ -69,6 +70,28 @@ function play(name){var a=ANIM[name],el=document.getElementById("pet");curAnim=n
   frame=0;
   if(curMood=="happy"&&Date.now()-lastMeow>20000){lastMeow=Date.now();play("meow")}},a.ms)}
 function face(m){if(m!==curMood){curMood=m;play(m)}}
+// The window behind Toshe: real Skopje weather (from pet.json), drawn at 40x34 and scaled up.
+var wx=null,wt=0,flakes=[],wc=document.getElementById("win").getContext("2d");
+for(var i=0;i<40;i++)flakes.push([Math.random()*36,Math.random()*26,Math.random()]);
+function wpx(c,x,y,w,h){wc.fillStyle=c;wc.fillRect(x,y,w||1,h||1)}
+function cloud(x,y,c){x=((x%52)+52)%52-12;wpx(c,x+2,y,6,1);wpx(c,x+1,y+1,9,1);wpx(c,x,y+2,12,2)}
+function drawWin(){wt++;var k=wx?wx.kind:"clear",day=wx?wx.day:1,X=2,Y=2,W=36,H=26;
+ var sky=day?{clear:"#7cc4f0",cloudy:"#9db0c2",fog:"#aeb7bd",rain:"#6c7f91",snow:"#b6c4d1",storm:"#4a5566"}[k]
+            :{clear:"#0f1a33",cloudy:"#1d2636",fog:"#2a3038",rain:"#161e2b",snow:"#2b3442",storm:"#10151f"}[k];
+ if(k=="storm"&&wt%70<3)sky="#e8eef5";  // lightning
+ wpx(sky,X,Y,W,H);
+ if(k=="clear"){if(day){wpx("#ffd85a",X+24,Y+4,5,5);wpx("#fff2a8",X+25,Y+5,2,2)}
+  else{wpx("#f3ecd2",X+25,Y+4,4,4);wpx(sky,X+27,Y+4,2,2);
+   flakes.slice(0,9).forEach(function(f,i){if((wt>>3)%9!=i)wpx("#cdd6e8",X+f[0]%34+1,Y+f[1]%14+1)})}}
+ var cc=day?"#eef2f6":"#3a4556";
+ if(k!="clear"){cloud(wt/12,Y+2,k=="storm"?"#3b4352":cc);cloud(wt/9+26,Y+7,k=="storm"?"#323a48":cc)}
+ if(k=="rain"||k=="storm")flakes.forEach(function(f){var y=(f[1]+wt*(1+f[2]))%H;wpx(day?"#dbe9f6":"#7f93ab",X+f[0],Y+y,1,2)});
+ if(k=="snow")flakes.forEach(function(f){var y=(f[1]+wt*.25*(0.6+f[2]))%H;wpx("#ffffff",X+(f[0]+Math.sin((wt+f[1]*9)/14))%W,Y+y)});
+ if(k=="fog"){wc.globalAlpha=.55;[6,13,20].forEach(function(y,i){wpx("#d5dbe0",X+((wt/6+i*11)%W)-18,Y+y,28,3)});wc.globalAlpha=1}
+ var fr="#6b4a33",hi="#8a6447";
+ wpx(fr,0,0,40,2);wpx(fr,0,28,40,2);wpx(fr,0,0,2,30);wpx(fr,38,0,2,30);wpx(fr,19,2,2,26);wpx(fr,2,14,36,1);
+ wpx(hi,0,0,40,1);wpx("#4a3020",0,30,40,1);wpx(hi,0,31,40,1);wpx("#5a3d29",1,32,38,2)}  // frame, cross bars, sill
+setInterval(drawWin,120);drawWin();
 function lvl(v,warn,bad){return v==null?"unk":v>=bad?"bad":v>=warn?"warn":"ok"}
 function tile(label,val,cls,pct,wide){return '<div class="t '+cls+(wide?' wide':'')+'"><span>'+label+'</span><b>'+val+'</b>'+
  (pct==null?"":'<div class="bar"><i style="width:'+Math.min(100,pct)+'%"></i></div>')+'</div>'}
@@ -78,7 +101,8 @@ function show(p){var m=p.mood||"happy";document.documentElement.className=m;
  var age=Math.floor(((p.dead||p.now)-p.born)/86400);
  document.getElementById("n").innerHTML="Toshe #"+(p.generation||1)+" is <b>"+(m=="dead"?"gone":m)+"</b> · "+age+" day"+(age==1?"":"s")+" old";
  document.getElementById("say").textContent=SAY[m];
- var u=p.uptime||0;document.getElementById("up").textContent="up "+Math.floor(u/86400)+" d "+Math.floor(u%86400/3600)+" h · load "+p.load;
+ var u=p.uptime||0;var w=p.weather;wx=w;document.getElementById("up").textContent="up "+Math.floor(u/86400)+" d "+Math.floor(u%86400/3600)+" h · load "+p.load+
+  (w?" · "+w.temp+" °C "+w.kind:"");
  var d=p.disks||{},ups=p.ups||"unknown",st=p.stale||[],onb=/OB|LB/.test(ups);
  document.getElementById("tiles").innerHTML=
   pct("CPU",p.cpu,70,90)+pct("Memory",p.ram,80,90)+

@@ -46,6 +46,14 @@ Then matched to the owner's own cat from two photos (near-black seal mask
 joined to the ears, white bib, icy blue eyes, black nose) and renamed from
 Lemmy to his real name, Toshe (pages, ntfy funeral/hatch text, phone button).
 
+**Weather window + shame-page trophy (same evening):** labscreen fetches Open-Meteo
+(free, no key) every 15 min for Skopje city centre (`WEATHER_LAT`/`WEATHER_LON`, city level on
+purpose) and puts `weather` in `/pet.json`; `pet.html` draws a 40x34 pixel window behind Toshe
+(sun, moon and stars, clouds, rain, snow, fog, storm with lightning) and adds "N °C kind" to the
+header. Tarpit shame page gained "Today's catch" (last 24 h) and "Bot of <Month>" (UTC month).
+Finding: no real bot had hit the tarpit ~90 min after going public; a local test hit was
+recorded after ~12 s (the server only notices a hang-up on its next drip). Test row deleted.
+
 **Toshe now uses a bought sprite pack (same evening):** after several hand-drawn
 attempts the owner bought "Siamese Cat Sprites with Animations" by carysaurus (itch.io).
 License: credit required (shown under the pet), NO redistribution, so the PNGs are

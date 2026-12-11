@@ -9,7 +9,8 @@ stuck longest. Stdlib only.
 Run:        python3 tarpit.py            (listens on :8080, db in /data)
 Self-check: python3 tarpit.py --selftest
 """
-import asyncio, html, os, random, sqlite3, string, sys, time
+import asyncio
+import calendar, html, os, random, sqlite3, string, sys, time
 
 PORT = int(os.environ.get("PORT", 8080))
 DB = os.environ.get("DB", "/data/tarpit.db")
@@ -49,6 +50,15 @@ def shame_page():
                          GROUP BY ip ORDER BY s DESC LIMIT 25""").fetchall()
     total, bots = db.execute("SELECT COALESCE(SUM(seconds),0), COUNT(DISTINCT ip) FROM visits").fetchone()
     e = html.escape  # user agents and paths are attacker-written
+    day_n, day_s = db.execute("SELECT COUNT(DISTINCT ip), COALESCE(SUM(seconds),0) FROM visits WHERE ts > ?",
+                              (time.time() - 86400,)).fetchone()
+    t = time.gmtime()
+    month_start = calendar.timegm((t.tm_year, t.tm_mon, 1, 0, 0, 0))
+    champ = db.execute("""SELECT ip, country, SUM(seconds) s, MAX(path) FROM visits WHERE ts >= ?
+                          GROUP BY ip ORDER BY s DESC LIMIT 1""", (month_start,)).fetchone()
+    trophy = (f"&#127942; <strong>Bot of {time.strftime('%B', t)}:</strong> {e(mask(champ[0]))} ({e(champ[1] or '?')}), "
+              f"stuck {champ[2]/3600:.1f} h looking for <code>{e(champ[3])}</code>" if champ
+              else f"&#127942; <strong>Bot of {time.strftime('%B', t)}:</strong> nobody yet. The trap is open.")
     trs = "".join(
         f"<tr><td>{i}</td><td>{e(mask(ip))}</td><td>{e(c or '?')}</td>"
         f"<td>{s/60:.1f} min</td><td>{n}</td><td><code>{e(p)}</code></td><td>{e(ua)}</td></tr>"
@@ -58,10 +68,13 @@ def shame_page():
 <title>Bot hall of shame</title><style>
 body{{font:15px/1.5 system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem}}
 table{{border-collapse:collapse;width:100%}}td,th{{border-bottom:1px solid #ccc;padding:.3rem .5rem;text-align:left;vertical-align:top}}
+.catch{{font-size:17px;margin:.4rem 0}}
 td:last-child{{font-size:12px;word-break:break-all}}
 </style></head><body><h1>Bot hall of shame</h1>
 <p>Bots that came looking for <code>/wp-admin</code>, <code>/.env</code> and friends on this homelab
 got an endless page, one byte every {DRIP:g} seconds. These stayed the longest (last {KEEP_DAYS} days).</p>
+<p class="catch">Today's catch: <strong>{day_n} bot{'' if day_n == 1 else 's'}</strong>, {day_s/60:.0f} minutes wasted (last 24 h).</p>
+<p class="catch">{trophy}</p>
 <p><strong>{total/3600:.1f} bot-hours wasted</strong> by {bots} addresses. Stuck right now: {stuck}.</p>
 <table><thead><tr><th>#</th><th>Address</th><th>Country</th><th>Time stuck</th><th>Visits</th><th>Looked for</th><th>Calls itself</th></tr></thead>
 <tbody>{trs}</tbody></table></body></html>"""
@@ -164,6 +177,7 @@ async def selftest():
     assert "203.0.x.x" in page and "203.0.113.7" not in page, "ip must be masked"
     assert "<script>alert" not in page and "&lt;script&gt;" in page, "ua must be escaped"
     assert ">NL<" in page and "/.env" in page
+    assert "Today's catch: <strong>1 bot</strong>" in page and "Bot of " in page and "(NL), stuck" in page
     assert mask("2001:db8:1:2::5") == "2001:db8:…"
     server.close()
     print("selftest ok")

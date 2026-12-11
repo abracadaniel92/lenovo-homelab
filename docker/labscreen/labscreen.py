@@ -20,6 +20,9 @@ NUT = (os.environ.get("NUT_HOST", "172.17.0.1"), 3493, os.environ.get("NUT_UPS",
 STATE = os.environ.get("STATE", "/data/pet.json")
 NTFY_FILE = os.environ.get("NTFY_FILE", "/run/ntfy_topic_url")
 BACKUP_CONFS = os.environ.get("BACKUP_CONFS", "/backup.d")
+# City-level only (Skopje centre, from the server's timezone): no home address leaves the box.
+WEATHER_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=temperature_2m,weather_code,is_day"
+               % (os.environ.get("WEATHER_LAT", "42.00"), os.environ.get("WEATHER_LON", "21.43")))
 DISKS = {"root": "/mnt/ssd/backups", "home": "/data", "1tb": "/mnt/ssd_1tb/backups"}
 HOT_C, FULL_PCT, FULL_RAM_PCT, DEAD_AFTER_DAYS = 75, 85, 90, 3
 
@@ -181,6 +184,30 @@ def mood(state, facts):
 pet = {}
 
 
+def weather_kind(code):
+    # WMO weather codes -> what the pixel window draws
+    for kind, codes in (("clear", (0, 1)), ("cloudy", (2, 3)), ("fog", (45, 48)), ("snow", (71, 73, 75, 77, 85, 86)),
+                        ("storm", (95, 96, 99))):
+        if code in codes:
+            return kind
+    return "rain"  # 51-67 drizzle/rain, 80-82 showers
+
+
+weather, weather_at = None, 0
+
+
+def get_weather(now):
+    global weather, weather_at
+    if now - weather_at > 900:  # Open-Meteo updates every 15 min; free, no key
+        weather_at = now
+        try:
+            c = json.load(urllib.request.urlopen(WEATHER_URL, timeout=10))["current"]
+            weather = {"kind": weather_kind(c["weather_code"]), "temp": round(c["temperature_2m"]), "day": c["is_day"]}
+        except Exception as e:
+            print("weather failed:", e, flush=True)  # keep the last good reading
+    return weather
+
+
 def pet_loop():
     global pet
     try:
@@ -191,7 +218,7 @@ def pet_loop():
         now = time.time()
         facts = {"temp": cpu_temp(), "disks": disk_pct(), "ups": ups_status(), "stale": stale_backups(now),
                  "cpu": cpu_pct(), "ram": ram_pct(), "load": open("/proc/loadavg").read().split()[0],
-                 "uptime": float(open("/proc/uptime").read().split()[0])}
+                 "uptime": float(open("/proc/uptime").read().split()[0]), "weather": get_weather(now)}
         state, note = judge(state, facts, now)
         json.dump(state, open(STATE + ".tmp", "w"))
         os.replace(STATE + ".tmp", STATE)
@@ -241,6 +268,7 @@ class H(BaseHTTPRequestHandler):
 
 
 def selftest():
+    assert [weather_kind(c) for c in (0, 3, 45, 61, 81, 75, 95)] == ["clear", "cloudy", "fog", "rain", "rain", "snow", "storm"]
     assert category("rr3.sn-abc.googlevideo.com", "FORWARDED") == "youtube"
     assert category("ipv4-c001.1.nflxvideo.net.", "CACHE") == "netflix"
     assert category("fakenetflix.com", "FORWARDED") == "other", "suffix must match on a dot boundary"

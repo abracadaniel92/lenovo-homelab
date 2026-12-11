@@ -10,3 +10,11 @@ Brainstorm: the craziest legal thing to build with the current setup. Not meant 
 Status 2026-12-11: 1 live (`docker/tarpit/`, shame.gmojsoski.com); 2 and 3 live on the A10 as one main screen (`docker/labscreen/`), dots instead of sound.
 
 Recommendation: the tarpit (cheap to run, actually slows attackers, good blog post).
+
+## More ideas (2026-12-11, evening)
+
+- Shame page: today's catch and bot of the month. **Done 2026-12-11.**
+- Weather in a pixel window behind Toshe. **Done 2026-12-11.**
+- Toshe reacts to the house (Netflix binge, Windows Update, quiet night) from the heartbeat data.
+- Feed Toshe with real work: backups are meals, cleared proposals are treats.
+- Toshe's diary: one ntfy line a day summing up lemongrab's day.
