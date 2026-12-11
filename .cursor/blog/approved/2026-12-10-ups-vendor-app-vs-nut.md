@@ -26,4 +26,6 @@
 
 **Priority:** next
 
+**Publish with:** the other one of `2026-12-10-ups-vendor-app-vs-nut` / `2026-12-10-reboot-left-29-containers-without-dns`, in the same push, December 2026. The UPS draft links to the DNS post. Drafts: portfolio_v2 `blog/drafts/ups-app-not-allowed-to-shut-down-server.md` and `blog/drafts/docker-containers-no-dns-after-reboot.md`.
+
 **Published:**
