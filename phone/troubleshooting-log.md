@@ -37,8 +37,8 @@ the battery is checked from lemongrab instead.
 run 1, one 🚨 on run 2, none on run 3, one ✅ on recovery. Real run: all four
 checks up, NUT `ups.status "OL"`. One real test push from the phone: HTTP 200.
 75-phone.sh sourced with stub log/notify: real phone "SSH up, battery 100%,
-charge cap on"; fake IP gives "🚨 Lab phone unreachable". Not yet seen: the
-module's first run as root from the hourly timer.
+charge cap on"; fake IP gives "🚨 Lab phone unreachable". First hourly run
+as root (13:48): "Phone: SSH up, battery 100%, charge cap on".
 
 ## [2026-12-11] Termux with key-only SSH on boot
 
