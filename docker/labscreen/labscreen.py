@@ -4,7 +4,7 @@
 /dots  "The house's heartbeat": every Pi-hole DNS query becomes a dot.
        The Pi-hole password stays here; the phone only ever sees
        (time, category), never a domain or a device.
-/pet   "Lemmy", a lab Tamagotchi whose mood follows CPU temp, free disk,
+/pet   "Toshe", a lab Tamagotchi whose mood follows CPU temp, free disk,
        the UPS and backup freshness. Stale backups make it sick; after
        DEAD_AFTER_DAYS sick it dies and ntfy sends a funeral notice.
 
@@ -150,14 +150,14 @@ def judge(state, facts, now):
     if s.get("dead"):
         if not sick:  # backups healthy again: a new egg hatches
             s = {"born": now, "generation": s["generation"] + 1}
-            note = f"🥚 Lemmy #{s['generation']} hatched. Backups are fresh again."
+            note = f"🥚 Toshe #{s['generation']} hatched. Backups are fresh again."
         return s, note
     if sick:
         s.setdefault("sick_since", now)
         if now - s["sick_since"] > DEAD_AFTER_DAYS * 86400:
             s["dead"] = now
             days = (now - s["born"]) / 86400
-            note = (f"⚰️ Lemmy #{s['generation']} has died, aged {days:.0f} days. "
+            note = (f"⚰️ Toshe #{s['generation']} has died, aged {days:.0f} days. "
                     f"Cause: stale backups ({', '.join(facts['stale'])}) for {DEAD_AFTER_DAYS} days.")
     else:
         s.pop("sick_since", None)

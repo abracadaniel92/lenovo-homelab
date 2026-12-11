@@ -50,7 +50,7 @@ Flashing files and `SHA256SUMS` live on lemongrab in `~/phone-flash/`
 
 ## Status page
 
-**Main screen since 2026-12-11:** `index.html` is a launcher: Lemmy + lemongrab
+**Main screen since 2026-12-11:** `index.html` is a launcher: Toshe + lemongrab
 health (`http://192.168.1.97:8103/pet`, `docker/labscreen/`) when all is well,
 else the dashboard below, now `status.html`.
 

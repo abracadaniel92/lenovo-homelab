@@ -201,7 +201,7 @@ footer.stale{color:#d29922}
 <header><div><h1>Homelab</h1><div class="chip">$chip</div></div>
 <div class="clock"><b id="t">$(date +%H:%M)</b><span id="d">$(date '+%A %-d %B')</span></div></header>
 <main>$tiles</main>
-<footer id="f" data-ts="$(date +%s)"><span id="s">Checked $(date +%H:%M) by the phone · every 5 min</span><span class="fun"><a href="http://$LEMONGRAB:8103/dots">Heartbeat</a><a href="http://$LEMONGRAB:8103/pet">Lemmy</a></span><span>bars: last 3 h, one per check</span></footer>
+<footer id="f" data-ts="$(date +%s)"><span id="s">Checked $(date +%H:%M) by the phone · every 5 min</span><span class="fun"><a href="http://$LEMONGRAB:8103/dots">Heartbeat</a><a href="http://$LEMONGRAB:8103/pet">Toshe</a></span><span>bars: last 3 h, one per check</span></footer>
 <script>
 function tick(){var n=new Date(),p=function(x){return(x<10?"0":"")+x};
 document.getElementById("t").textContent=p(n.getHours())+":"+p(n.getMinutes());
@@ -211,7 +211,7 @@ tick();setInterval(tick,10000);
 </script></body></html>
 EOF
     mv "$out.tmp" "$out"
-    # Home page (the kiosk's home URL): Lemmy on lemongrab is the main screen, but
+    # Home page (the kiosk's home URL): Toshe on lemongrab is the main screen, but
     # only when lemongrab answers and the phone's own checks are all fine.
     # Otherwise the status page, so an outage is never hidden behind the pet.
     cat >"${out%/*}/index.html.tmp" <<HOME

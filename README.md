@@ -53,7 +53,7 @@ Reverse proxy is **Caddy** (`localhost:8080`), fronted by a **Cloudflare Tunnel*
 | Home Assistant + Mosquitto | local only | Home automation, MQTT broker |
 | Stirling PDF | stirling.gmojsoski.com (+ LAN `:8095`) | PDF toolkit |
 | Bot tarpit | shame.gmojsoski.com (+ LAN `:8102`) | Traps scanner bots; public hall of shame |
-| Lab screen | LAN `:8103` only | A10 phone main screen: Lemmy the lab pet + lemongrab health, DNS heartbeat |
+| Lab screen | LAN `:8103` only | A10 phone main screen: Toshe the lab pet + lemongrab health, DNS heartbeat |
 | Kiwix | local only (`:8089`) | Offline Wikipedia/library |
 | Uptime Kuma / Portainer / Homepage | local only | Monitoring / Docker UI / dashboard |
 

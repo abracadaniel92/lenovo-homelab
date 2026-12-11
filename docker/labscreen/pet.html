@@ -2,7 +2,7 @@
 <!-- Main screen of the A10. Every 5 min hand back to the phone's home page, which
      re-checks the phone's own probes and shows the status page if anything is down. -->
 <meta http-equiv="refresh" content="300;url=http://127.0.0.1:8080/">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lemmy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Toshe</title>
 <!-- Sized for the A10 in landscape (about 869x411 CSS px): everything in vh. -->
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
@@ -43,7 +43,7 @@ nav a{font-size:3.4vh;color:#9fb0c3;padding:1vh 2.4vh;border:1px solid #243041;b
 .drip{animation:d 1.4s ease-in infinite}@keyframes d{to{transform:translateY(12px);opacity:0}}
 </style></head><body>
 <div class="left"><svg id="pet" viewBox="0 0 200 170"></svg>
-<div class="name" id="n">Lemmy</div><div class="say" id="say"></div></div>
+<div class="name" id="n">Toshe</div><div class="say" id="say"></div></div>
 <div class="right">
 <header><h1>lemongrab<small id="up">&nbsp;</small></h1><div class="clock" id="clk"></div></header>
 <main id="tiles"></main>
@@ -54,7 +54,7 @@ nav a{font-size:3.4vh;color:#9fb0c3;padding:1vh 2.4vh;border:1px solid #243041;b
 var SAY={happy:"All good. Backups fresh, disks roomy, power steady.",hot:"Phew, it's hot in here.",
  stuffed:"I ate too much. Disk or memory is nearly full.",scared:"The power went out! I'm on battery.",
  sick:"I don't feel well. My backups are old.",dead:"Fix the backups and a new egg hatches."},fails=0;
-// Lemmy: an adult seal-point Siamese in chunky pixel art (20x21 base sprite, hand drawn).
+// Toshe: an adult seal-point Siamese in chunky pixel art (20x21 base sprite, hand drawn).
 // Letters: o outline, P dark point, p mid point, i inner ear, c coat, s coat shade, l chest.
 var PX={o:"#0d0907",P:"#1f1612",p:"#4e382c",i:"#5e4436",c:"#d9c7aa",s:"#bfa27e",l:"#f4efe6",
  e:"#9cc8ec",k:"#0a0f18",w:"#ffffff",L:"#ecdcbf",n:"#070504",t:"#e88a98",b:"#c9707a",
@@ -110,7 +110,7 @@ function pct(label,v,warn,bad){return tile(label,v==null?"?":v+'<small> %</small
 function show(p){var m=p.mood||"happy";document.documentElement.className=m;
  document.getElementById("pet").innerHTML=face(m,p.generation||1);
  var age=Math.floor(((p.dead||p.now)-p.born)/86400);
- document.getElementById("n").innerHTML="Lemmy #"+(p.generation||1)+" is <b>"+(m=="dead"?"gone":m)+"</b> · "+age+" day"+(age==1?"":"s")+" old";
+ document.getElementById("n").innerHTML="Toshe #"+(p.generation||1)+" is <b>"+(m=="dead"?"gone":m)+"</b> · "+age+" day"+(age==1?"":"s")+" old";
  document.getElementById("say").textContent=SAY[m];
  var u=p.uptime||0;document.getElementById("up").textContent="up "+Math.floor(u/86400)+" d "+Math.floor(u%86400/3600)+" h · load "+p.load;
  var d=p.disks||{},ups=p.ups||"unknown",st=p.stale||[],onb=/OB|LB/.test(ups);

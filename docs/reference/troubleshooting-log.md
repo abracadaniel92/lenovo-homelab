@@ -42,6 +42,9 @@ points, blue eyes), all six moods checked in the browser.
 Final style (owner's pick from four simple options): pixel art. The sprite is
 built from shapes sampled onto a 28x26 grid plus an automatic outline, with two
 tail frames, a blink, a hop, and a pixel icon per mood (heart, drop, Z, !).
+Then matched to the owner's own cat from two photos (near-black seal mask
+joined to the ears, white bib, icy blue eyes, black nose) and renamed from
+Lemmy to his real name, Toshe (pages, ntfy funeral/hatch text, phone button).
 
 **Open:** Pi-hole app password not set yet, so the heartbeat shows no dots.
 
