@@ -63,7 +63,10 @@ holder, screen locked to landscape: `accelerometer_rotation 0`,
 
 Shown full-screen in Webview Kiosk (`uk.nktnet.webviewkiosk` 0.26.29, GitHub
 release, sha256 in `~/phone-flash/SHA256SUMS`), home URL
-`http://127.0.0.1:8080/`. Screen stays on while plugged in
+`http://127.0.0.1:8080/`: Appearance → Address Bar Mode "Hidden",
+Immersive Mode "Always On"; set as default launcher; App pinning on, pinned
+with the control panel's Lock, Web Lifecycle → Lock on Launch. Control panel:
+hold Back, or tap the top-left corner 10 times. Screen stays on while plugged in
 (`stay_on_while_plugged_in 7`).
 
 ## Gotchas
