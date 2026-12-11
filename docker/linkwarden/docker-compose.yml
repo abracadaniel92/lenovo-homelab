@@ -27,7 +27,7 @@ services:
       - default
 
   meilisearch:
-    image: getmeili/meilisearch:v1.13.3
+    image: getmeili/meilisearch:v1.60.1
     container_name: linkwarden-meilisearch
     restart: unless-stopped
     env_file:
