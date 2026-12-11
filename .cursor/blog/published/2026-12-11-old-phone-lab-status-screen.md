@@ -48,4 +48,4 @@ Merged in `2026-12-11-phone-boot-loop-three-suspects` (now section 3).
 
 **Priority:** next. Draft written 2026-12-11: `portfolio_v2/blog/drafts/galaxy-a10-homelab-status-screen-without-root.md` (one open QUESTION: where `store_mode` holds the battery).
 
-**Published:** (URL, once live)
+**Published:** https://gmojsoski.com/blog/galaxy-a10-homelab-status-screen-without-root (2026-12-11)

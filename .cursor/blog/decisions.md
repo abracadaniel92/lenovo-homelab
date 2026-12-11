@@ -5,6 +5,7 @@ candidate.
 
 | Date | Outcome | Candidate | Note or reason |
 |------|---------|-----------|----------------|
+| 2026-12-11 | Published | old-phone-lab-status-screen | Live as /blog/galaxy-a10-homelab-status-screen-without-root; charge-cap line stated as Samsung's usual 60-70% at owner's call (not yet observed). Bitwarden iOS post (no candidate here) published same push, dated 2026-12-05 |
 | 2026-12-11 | Merged | phone-boot-loop-three-suspects into old-phone-lab-status-screen | Owner wants the whole day as one post |
 | 2026-12-11 | Approved (next) | old-phone-lab-status-screen | Post; drafted same day in portfolio_v2/blog/drafts |
 | 2026-12-10 | Approved (next) | reboot-left-29-containers-without-dns | Post; UPS TIL links to it |
