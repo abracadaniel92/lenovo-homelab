@@ -1,0 +1,39 @@
+#!/bin/bash
+# 75-phone.sh: the Galaxy A10 lab phone (phone/README.md) is reachable and its
+# charge cap holds. The phone watches lemongrab back (phone/termux/lab-watch.sh).
+#
+# Sourced by health-check-engine.sh, so log() and send_slack_notification() come
+# from there; 🚨 titles also go to ntfy.
+#
+# Battery comes over the USB cable (adb; this GSI has ro.adb.secure=0) because
+# Android hides it from Termux. Never `adb root` here: it drops the phone's USB
+# until a restart (phone log 2026-12-11).
+#
+# ponytail: SSH port check + two sysfs reads. Ceiling: no check that crond and
+# lab-watch.sh actually run on the phone. Upgrade path: lab-watch.sh touches a
+# file lemongrab reads over SSH.
+
+PHONE_IP=192.168.1.62
+PHONE_MIN_BATTERY=40
+
+if ! timeout 6 bash -c "exec 3<>/dev/tcp/$PHONE_IP/8022" 2>/dev/null; then
+    log "CRITICAL: phone SSH ($PHONE_IP:8022) unreachable"
+    send_slack_notification "🚨 Lab phone unreachable" "No answer on $PHONE_IP:8022 (Termux sshd). Off, off Wi-Fi, or Termux killed." "🚨"
+elif ! command -v adb >/dev/null 2>&1; then
+    log "Phone: SSH up; adb not installed, battery not checked"
+else
+    phone_batt=$(timeout 15 adb shell 'cat /sys/class/power_supply/battery/capacity /sys/class/power_supply/battery/store_mode' 2>/dev/null | tr -d '\r' | paste -sd' ')
+    read -r phone_cap phone_store <<<"$phone_batt"
+    if ! [[ ${phone_cap:-} =~ ^[0-9]+$ ]]; then
+        log "WARNING: phone SSH up but battery unreadable over USB adb (cable?)"
+        send_slack_notification "⚠️ Lab phone: battery unreadable" "SSH is up, but adb over USB returned '${phone_batt}'. Cable unplugged or adb off?" "⚠️"
+    elif [ "$phone_cap" -lt "$PHONE_MIN_BATTERY" ]; then
+        log "CRITICAL: phone battery ${phone_cap}% (store_mode=${phone_store})"
+        send_slack_notification "🚨 Lab phone battery low" "Battery ${phone_cap}% (limit ${PHONE_MIN_BATTERY}%), store_mode=${phone_store}. Charger unplugged?" "🚨"
+    elif [ "${phone_store:-}" != 1 ]; then
+        log "WARNING: phone charge cap off (store_mode=${phone_store}), battery ${phone_cap}%"
+        send_slack_notification "⚠️ Lab phone charge cap off" "store_mode=${phone_store}, battery ${phone_cap}%. The boot rule phone/system/store-mode.rc did not apply." "⚠️"
+    else
+        log "Phone: SSH up, battery ${phone_cap}%, charge cap on"
+    fi
+fi

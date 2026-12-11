@@ -2,8 +2,8 @@
 
 **Status (2026-12-11):** bootloader unlocked, TWRP in recovery, LineageOS 21
 GSI boots reliably, charge cap on (`store_mode`). No root (see below). No SIM,
-so SMS alerts are parked. Termux with key-only SSH starts on boot. Not done
-yet: NUT client, monitoring. Log: `troubleshooting-log.md` (this folder).
+so SMS alerts are parked. Termux with key-only SSH starts on boot. Monitoring
+both ways (below). Not done yet: status page. Log: `troubleshooting-log.md` (this folder).
 
 ## What it is for
 
@@ -33,6 +33,23 @@ yet: NUT client, monitoring. Log: `troubleshooting-log.md` (this folder).
 
 Flashing files and `SHA256SUMS` live on lemongrab in `~/phone-flash/`
 (outside the repo; nothing under `/opt/homelab`).
+
+## Monitoring
+
+- **Phone → lab:** `phone/termux/lab-watch.sh` (copied to `~/lab-watch.sh` on
+  the phone), Termux `crond` every 5 min. Pings internet (1.1.1.1), lemongrab,
+  Pi; reads `ups.status` from lemongrab's NUT (`nc` to port 3493, no login).
+  ntfy push on state change only, to the same topic as lemongrab
+  (`~/.ntfy_topic_url` on the phone, never in the repo). Pushes that fail
+  (internet down) retry each run, so outages are reported once it's back.
+- **lemongrab → phone:** `scripts/health.d/75-phone.sh` (hourly): SSH port
+  8022, battery and `store_mode` over USB adb. 🚨 if unreachable or battery
+  under 40%, ⚠️ if the charge cap is off.
+- Boot script `~/.termux/boot/start-sshd` starts `sshd` and `crond`.
+
+**lab-watch self-test** (on the phone, pushes nothing):
+`LAB_WATCH_DRY=1 LAB_WATCH_STATE=$(mktemp -d) LEMONGRAB=192.0.2.1 sh -c 'for i in 1 2 3; do ~/lab-watch.sh; done'`
+prints exactly one `PUSH: 🚨 lemongrab unreachable...` (on run 2).
 
 ## Gotchas
 

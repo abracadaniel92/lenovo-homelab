@@ -5,6 +5,25 @@ Same format as the lemongrab log at
 [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md).
 The IMEI and serial number are kept out of this public repo.
 
+## [2026-12-11] Monitoring both ways
+
+**Goal:** the phone as a third monitor, and lemongrab watching the phone.
+
+**Change (phone):** `netcat-openbsd`, `cronie`; `~/lab-watch.sh` (repo
+`phone/termux/lab-watch.sh`) via crontab `*/5`; `crond` added to the boot
+script; ntfy topic URL copied from lemongrab to `~/.ntfy_topic_url` (600).
+Android denies Termux read access to `/sys/class/power_supply/battery/*`, so
+the battery is checked from lemongrab instead.
+
+**Change (lemongrab, live via /opt/homelab):** `scripts/health.d/75-phone.sh`.
+
+**Verification:** lab-watch self-test with a fake lemongrab IP: no push on
+run 1, one 🚨 on run 2, none on run 3, one ✅ on recovery. Real run: all four
+checks up, NUT `ups.status "OL"`. One real test push from the phone: HTTP 200.
+75-phone.sh sourced with stub log/notify: real phone "SSH up, battery 100%,
+charge cap on"; fake IP gives "🚨 Lab phone unreachable". Not yet seen: the
+module's first run as root from the hourly timer.
+
 ## [2026-12-11] Termux with key-only SSH on boot
 
 **Goal:** a Linux userspace without root, reachable over SSH after any reboot.
