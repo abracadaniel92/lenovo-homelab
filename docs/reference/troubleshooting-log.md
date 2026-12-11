@@ -46,7 +46,11 @@ Then matched to the owner's own cat from two photos (near-black seal mask
 joined to the ears, white bib, icy blue eyes, black nose) and renamed from
 Lemmy to his real name, Toshe (pages, ntfy funeral/hatch text, phone button).
 
-**Open:** Pi-hole app password not set yet, so the heartbeat shows no dots.
+**Heartbeat live (same evening):** owner set the Pi-hole app password in
+`docker/labscreen/.env` (600). `/dns.json` returns lookups with no error
+(~50-85/min). Gotcha: on the A10 WebView the strip's canvas was measured
+before layout (0 px), so the counter ran but no dots drew; the page now
+re-measures each frame. Verified with a phone screenshot.
 
 ## [2026-12-11] Bot tarpit made public: scanner paths trapped, shame.gmojsoski.com
 

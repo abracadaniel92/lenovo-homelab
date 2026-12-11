@@ -128,16 +128,17 @@ function poll(){var x=new XMLHttpRequest();x.open("GET","pet.json");x.timeout=50
  x.onerror=x.ontimeout=function(){if(++fails>=3)location.href="http://127.0.0.1:8080/status.html"};x.send()}  // lemongrab gone: status page
 poll();setInterval(poll,30000);
 // Mini heartbeat: same feed as /dots, one fading dot per DNS lookup, 4 s behind.
-var C={netflix:"#e50914",tiktok:"#25f4ee",windows:"#3b8eea",youtube:"#ff9f1a",blocked:"#ff6b61",other:"#8b98a8"},
+var C={netflix:"#e50914",tiktok:"#25f4ee",windows:"#3b8eea",youtube:"#ff9f1a",blocked:"#ff6b61",other:"#b4c0cf"},
  cv=document.getElementById("hb"),g=cv.getContext("2d"),live=[],seen=[],since=0,dpr=window.devicePixelRatio||1;
-function size(){cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr}size();addEventListener("resize",size);
-function draw(now){g.clearRect(0,0,cv.width,cv.height);
+function size(){cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr)}size();addEventListener("resize",size);
+function draw(now){if(cv.width!==Math.round(cv.clientWidth*dpr))size();  // phone WebView may lay out after first measure
+ g.clearRect(0,0,cv.width,cv.height);
  live=live.filter(function(d){var a=(now-d.t)/1000;if(a>6)return false;g.globalAlpha=1-a/6;
   g.fillStyle=g.strokeStyle=C[d.c];g.lineWidth=d.r*.35;g.beginPath();g.arc(d.x,d.y,d.r*Math.min(1,a*4),0,7);
   d.c=="blocked"?g.stroke():g.fill();return true});g.globalAlpha=1;requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 function spawn(c){var h=cv.height;live.push({c:c,x:cv.width*(.02+.96*Math.random()),y:h*(.2+.6*Math.random()),
- r:h*(c=="other"?.06:.13),t:performance.now()});seen.push(Date.now())}
+ r:h*(c=="other"?.09:.17),t:performance.now()});seen.push(Date.now())}
 setInterval(function(){var cut=Date.now()-60000;seen=seen.filter(function(s){return s>cut});
  document.getElementById("rate").textContent=seen.length},5000);
 function hbpoll(){var x=new XMLHttpRequest();x.open("GET","dns.json?since="+since);x.timeout=5000;
