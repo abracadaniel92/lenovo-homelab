@@ -3,7 +3,7 @@
 **Status (2026-12-11):** bootloader unlocked, TWRP in recovery, LineageOS 21
 GSI boots reliably, charge cap on (`store_mode`). No root (see below). No SIM,
 so SMS alerts are parked. Termux with key-only SSH starts on boot. Monitoring
-both ways (below). Not done yet: status page. Log: `troubleshooting-log.md` (this folder).
+both ways and a status page on the screen (below). Log: `troubleshooting-log.md` (this folder).
 
 ## What it is for
 
@@ -45,7 +45,18 @@ Flashing files and `SHA256SUMS` live on lemongrab in `~/phone-flash/`
 - **lemongrab → phone:** `scripts/health.d/75-phone.sh` (hourly): SSH port
   8022, battery and `store_mode` over USB adb. 🚨 if unreachable or battery
   under 40%, ⚠️ if the charge cap is off.
-- Boot script `~/.termux/boot/start-sshd` starts `sshd` and `crond`.
+- Boot script `~/.termux/boot/start-sshd` starts `sshd`, `crond` and
+  `busybox httpd -p 127.0.0.1:8080 -h $HOME/www` (phone-local only, not on the LAN).
+
+## Status page
+
+`lab-watch.sh` also writes `~/www/index.html` each run: one coloured box per
+check (green OK, amber "rechecking", red "DOWN since", grey unknown) and the
+time of the last check. Plain HTML, `meta refresh` 60 s, no JavaScript. Shown
+in the built-in browser (Jelly) at `http://127.0.0.1:8080/`, pinned with
+Android screen pinning. Screen stays on while plugged in
+(`settings put global stay_on_while_plugged_in 7`). If the "Checked" time
+stops moving, crond or the phone is stuck.
 
 **lab-watch self-test** (on the phone, pushes nothing):
 `LAB_WATCH_DRY=1 LAB_WATCH_STATE=$(mktemp -d) LEMONGRAB=192.0.2.1 sh -c 'for i in 1 2 3; do ~/lab-watch.sh; done'`

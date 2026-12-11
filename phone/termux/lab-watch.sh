@@ -42,6 +42,7 @@ check() {
     local name=$1 down=$2 back=$3 rc n cur was
     shift 3
     "$@"; rc=$?
+    case $rc in 0) echo ok ;; 2) echo unknown ;; *) echo fail ;; esac >"$STATE/$name.now"
     [ "$rc" -eq 2 ] && return
     n=$(cat "$STATE/$name.fails" 2>/dev/null || echo 0)
     if [ "$rc" -eq 0 ]; then n=0; else n=$((n + 1)); fi
@@ -58,7 +59,38 @@ check() {
     fi
 }
 
+# Status page for the phone's own screen (served by busybox httpd on
+# 127.0.0.1:8080, see phone/README.md). Plain HTML, reloads every 60 s.
+page() {
+    local out=${LAB_WATCH_WWW:-$HOME/www}/index.html row name label now n cls txt
+    mkdir -p "${out%/*}"
+    {
+        cat <<'EOF'
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="60">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab</title>
+<style>body{margin:0;background:#111;color:#eee;font:7vw/1.3 sans-serif;padding:4vw}
+div{padding:3vw 4vw;margin:3vw 0;border-radius:2vw}.ok{background:#1b5e20}.down{background:#b71c1c}
+.wait{background:#8d6e00}.unk{background:#424242}small{display:block;font-size:4vw;opacity:.85}
+p{font-size:4vw;opacity:.7}</style></head><body>
+EOF
+        for row in "internet:Internet" "lemongrab:lemongrab" "pi:Pi" "ups:UPS on mains"; do
+            name=${row%%:*} label=${row#*:}
+            now=$(cat "$STATE/$name.now" 2>/dev/null || echo unknown)
+            n=$(cat "$STATE/$name.fails" 2>/dev/null || echo 0)
+            case $now in
+            ok) cls=ok txt=OK ;;
+            unknown) cls=unk txt="unknown" ;;
+            *) if [ "$n" -ge 2 ]; then cls=down txt="DOWN since $(cat "$STATE/$name.since" 2>/dev/null)"
+               else cls=wait txt="no answer, rechecking"; fi ;;
+            esac
+            echo "<div class=$cls>$label<small>$txt</small></div>"
+        done
+        echo "<p>Checked $(date '+%a %H:%M') by the phone, every 5 min.</p></body></html>"
+    } >"$out.tmp" && mv "$out.tmp" "$out"
+}
+
 check internet  "Internet down (seen from phone)" "Internet back"        up 1.1.1.1
 check lemongrab "lemongrab unreachable from phone" "lemongrab reachable" up "$LEMONGRAB"
 check pi        "Pi unreachable from phone"        "Pi reachable"        up "$PI"
 check ups       "UPS on battery"                   "UPS back on mains"   ups_on_mains
+page

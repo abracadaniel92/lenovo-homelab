@@ -5,6 +5,22 @@ Same format as the lemongrab log at
 [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md).
 The IMEI and serial number are kept out of this public repo.
 
+## [2026-12-11] Status page on the phone screen
+
+**Change:** `lab-watch.sh` writes `~/www/index.html` (state per check in
+`~/.lab-watch/<name>.now`); `busybox` package, `busybox httpd` on
+127.0.0.1:8080 added to the boot script; `stay_on_while_plugged_in 7` over
+adb; page opened in Jelly with `am start -a VIEW`.
+
+**Gotcha:** `pgrep -f "busybox httpd"` inside an `ssh ... '...'` command
+matches the ssh shell's own command line, so the "already running?" guard
+skipped the start. Use `pgrep -x httpd` or just start it.
+
+**Verification:** fake-outage test (lemongrab = 192.0.2.1): red "DOWN since",
+UPS grey "unknown", others green. Real page: four green boxes, screenshot via
+`adb exec-out screencap -p`. Port 8080 not reachable from lemongrab (localhost
+only).
+
 ## [2026-12-11] Monitoring both ways
 
 **Goal:** the phone as a third monitor, and lemongrab watching the phone.
