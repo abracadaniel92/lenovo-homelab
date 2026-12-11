@@ -3,7 +3,7 @@
 # Data: ./data/tarpit.db on the /home NVMe (gitignored, a few MB at most).
 services:
   tarpit:
-    image: python:3.13-alpine
+    image: python:3.15-alpine
     container_name: tarpit
     restart: unless-stopped
     command: ["python3", "-I", "/app/tarpit.py"]
