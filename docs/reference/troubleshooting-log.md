@@ -5,6 +5,25 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-11] Bot tarpit container added (LAN only, not routed yet)
+
+**Goal:** fun build idea 1 (`docs/fun-build-ideas.md`): trap scanner bots in
+an endless page and rank them on a public hall of shame.
+
+**Change (live, runs from the repo like Caddy):** new `docker/tarpit/`
+(`tarpit.py`, stdlib Python; `docker-compose.yml`, `python:3.13-alpine`,
+non-root, read-only, 128 MB). Host port 8102. Every path except `/` gets a
+fake directory listing dripped one byte per 2 s (max 300 bots at once, 6 h
+cap each); `/` is the hall of shame (IPs masked to /16, user agents escaped).
+Data: `docker/tarpit/data/tarpit.db` on /home NVMe, rows kept 90 days.
+`cd /opt/homelab/docker/tarpit && docker compose up -d`.
+
+**Not done yet:** no Caddy or tunnel change; waiting on owner OK.
+
+**Verification:** `python3 tarpit.py --selftest` ok; `curl -m 9
+http://172.17.0.1:8102/wp-admin/` got 4 bytes in 9 s and the visit showed on
+`/` with a masked IP; test row deleted after.
+
 ## [2026-12-10] Containers had no DNS after reboot; Docker daemon DNS pinned
 
 **Symptom:** every Uptime Kuma monitor red with `getaddrinfo ENOTFOUND`

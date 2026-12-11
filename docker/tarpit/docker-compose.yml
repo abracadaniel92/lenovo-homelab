@@ -1,0 +1,21 @@
+# Bot tarpit + hall of shame (2026-12-11). Runs from /opt/homelab/docker/tarpit
+# like Caddy, so the repo copy IS live: a git checkout changes it.
+# Data: ./data/tarpit.db on the /home NVMe (gitignored, a few MB at most).
+services:
+  tarpit:
+    image: python:3.13-alpine
+    container_name: tarpit
+    restart: unless-stopped
+    command: ["python3", "-I", "/app/tarpit.py"]
+    ports:
+      - "8102:8080"
+    volumes:
+      - ./tarpit.py:/app/tarpit.py:ro
+      - ./data:/data
+    # Attacker-facing: no root, no capabilities, read-only image, small limits.
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 32
