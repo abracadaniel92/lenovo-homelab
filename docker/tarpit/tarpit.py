@@ -109,7 +109,9 @@ async def handle(reader, writer):
     start, sent = time.monotonic(), 0
     try:
         # No Content-Length: the body ends when the connection does, i.e. never.
-        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nX-Robots-Tag: noindex\r\n"
+        # event-stream, not text/html: cloudflared buffers small chunks of any
+        # other type, so the bot would get nothing and a 524 after 100 s.
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nX-Robots-Tag: noindex\r\n"
                      b"Cache-Control: no-store\r\nConnection: close\r\n\r\n")
         await writer.drain()
         for b in maze_bytes(path):

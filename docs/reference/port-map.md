@@ -28,7 +28,7 @@ Single source of truth for which service uses which host port. Check this (and r
 | 8098  | Outline           | (wiki, local only)                |
 | 8099  | FreshRSS          | rss.gmojsoski.com                 |
 | 8101  | Cal               | cal.gmojsoski.com (Postgres container-internal) |
-| 8102  | Tarpit            | LAN only for now; bot hall of shame |
+| 8102  | Tarpit            | shame.gmojsoski.com + scanner paths on all hosts |
 | 8103+ | —                 | available                         |
 | 5555  | ADB (emulator)    | 127.0.0.1 only                    |
 | 9000  | Portainer         | internal only                     |

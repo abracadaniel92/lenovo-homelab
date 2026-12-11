@@ -89,5 +89,9 @@ ingress:
   - hostname: stirling.gmojsoski.com
     service: http://localhost:8080
 
+  # Bot tarpit hall of shame (routed through Caddy)
+  - hostname: shame.gmojsoski.com
+    service: http://localhost:8080
+
   # Catch-all (must be last)
   - service: http_status:404

@@ -5,6 +5,37 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-11] Bot tarpit made public: scanner paths trapped, shame.gmojsoski.com
+
+**Goal:** owner approved going public for the tarpit added earlier today.
+
+**Change (live):**
+- `docker/caddy/config.d/01-tarpit.caddy` (new; `01-` so it is imported before
+  every host block): scanner paths (`/wp-admin*`, `/.env*`, `/.git/*`,
+  `/phpmyadmin*`, `/cgi-bin/*` ...) on ANY host -> `172.17.0.1:8102` with
+  `flush_interval -1`; `@shame` host -> same port. `/actuator/*` left out on
+  purpose (Stirling is Spring Boot). No existing block touched.
+- `~/.cloudflared/config.yml`: added `shame.gmojsoski.com -> http://localhost:8080`
+  above the catch-all (backup `config.yml.bak-pre-tarpit`); repo
+  `cloudflare/config.yml` mirrored.
+- DNS: `docker exec cloudflared-cloudflared-1 cloudflared tunnel --origincert
+  /home/goce/.cloudflared/cert.pem route dns portfolio shame.gmojsoski.com`.
+- Validated Caddy, restarted caddy, then cloudflared (8 connections registered).
+
+**Gotcha:** through the tunnel the maze sent NOTHING with `Content-Type:
+text/html`: cloudflared buffers small chunks, so bots would get a 524 after
+100 s instead of a drip. `text/event-stream` is flushed per chunk; switched
+`tarpit.py` to that.
+
+**Gotcha 2:** the local resolver cached NXDOMAIN for shame.gmojsoski.com from
+before the CNAME existed (SOA TTL 1800 s), so lemongrab could not resolve it
+for up to 30 min. Public DNS (1.1.1.1) was fine.
+
+**Verification:** `verify-services.sh` all green (before adding shame to it);
+Nextcloud `/status.php`, Cal `/gmojsoski/30min`, Immich `/api/server/ping` 200;
+`https://cal.gmojsoski.com/.env` dripped 9 bytes in 20 s via Cloudflare;
+`https://shame.gmojsoski.com/` 200 (via `--resolve`). Test rows deleted.
+
 ## [2026-12-11] Bot tarpit container added (LAN only, not routed yet)
 
 **Goal:** fun build idea 1 (`docs/fun-build-ideas.md`): trap scanner bots in

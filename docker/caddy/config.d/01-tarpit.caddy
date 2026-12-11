@@ -1,0 +1,17 @@
+# Bot tarpit (2026-12-11, docker/tarpit/). Named 01- so it is imported before
+# every host block: scanner paths on ANY hostname behind Caddy go to the maze.
+# None of the homelab apps use these paths (checked 2026-12-11).
+# flush_interval -1: pass each dripped byte on at once instead of buffering.
+
+@tarpit path /wp-admin* /wp-login.php /wp-content/* /wp-includes/* /xmlrpc.php /.env* /.git/* /.aws/* /phpmyadmin* /pma/* /cgi-bin/* /vendor/phpunit/* /boaform/* /config.php /setup.php /server-status
+handle @tarpit {
+	reverse_proxy http://172.17.0.1:8102 {
+		flush_interval -1
+	}
+}
+
+# Public hall of shame (the tarpit's "/" page)
+@shame host shame.gmojsoski.com
+handle @shame {
+	reverse_proxy http://172.17.0.1:8102
+}
