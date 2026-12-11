@@ -54,59 +54,55 @@ nav a{font-size:3.4vh;color:#9fb0c3;padding:1vh 2.4vh;border:1px solid #243041;b
 var SAY={happy:"All good. Backups fresh, disks roomy, power steady.",hot:"Phew, it's hot in here.",
  stuffed:"I ate too much. Disk or memory is nearly full.",scared:"The power went out! I'm on battery.",
  sick:"I don't feel well. My backups are old.",dead:"Fix the backups and a new egg hatches."},fails=0;
-// Lemmy is a pixel-art Siamese: shapes are sampled onto a grid, then a 1-pixel outline
-// is added, so it stays crisp at any size. Two tail frames alternate (Tamagotchi style).
-var PX={o:"#1a1410",p:"#4a352b",q:"#7a5a47",i:"#c48f88",w:"#ffffff",e:"#6fc3f2",k:"#0d1b2a",n:"#d98c95",
- t:"#e88a98",l:"#f1e6d4",h:"#ff6b81",d:"#7dd3fc",z:"#9fb0c3",x:"#f5b942",g:"#3f7d3a",s:"#3a4453",r:"#8b98a8"};
-function grid(W,H,fill){  // fill(px,py) -> colour or null, in shape coords (grid shifted by 1 for the outline)
- var g=[],x,y;for(y=0;y<H;y++){g.push([]);for(x=0;x<W;x++)g[y].push(fill(x-.5,y-.5))}
- var out=g.map(function(r){return r.slice()});
- for(y=0;y<H;y++)for(x=0;x<W;x++)if(!g[y][x]&&((g[y-1]||[])[x]||(g[y+1]||[])[x]||g[y][x-1]||g[y][x+1]))out[y][x]=fill.edge||PX.o;
- return out}
-function put(g,cells,c){cells.forEach(function(p){if(g[p[1]+1])g[p[1]+1][p[0]+1]=c})}
+// Lemmy: an adult seal-point Siamese in chunky pixel art (20x21 base sprite, hand drawn).
+// Letters: o outline, P dark point, p mid point, i inner ear, c coat, s coat shade, l chest.
+var PX={o:"#120c09",P:"#2e211b",p:"#5a4031",i:"#a5716c",c:"#d6bf9c",s:"#b39673",l:"#e8d9bf",
+ e:"#4fb3f0",k:"#0a0f18",w:"#ffffff",L:"#ecdcbf",n:"#b07777",t:"#e88a98",b:"#c9707a",
+ h:"#ff6b81",d:"#7dd3fc",x:"#f5b942",r:"#e5534b",g:"#3f7d3a",S:"#3a4453",R:"#8b98a8"};
+var CAT=["..o..............o..",".oPo............oPo.",".oPPo..........oPPo.",".oPiPo........oPiPo.",
+ ".oPiiPooooooooPiiPo.",".oPPPccccccccccPPPo.","..oPpccppppppccpPo..","..opPPPPPPPPPPPPpo..",
+ "..opPPPPPPPPPPPPpo..","...opPPPPPPPPPPpo...","...opPPPPPPPPPPpo...","....opPPPPPPPPpo....",
+ ".....opPPPPPPpo.....","....osccllllccso....","...ossccllllccsso...","...ossccllllccsso...",
+ "...osscccllcccsso...","...osPPccccccPPso...","...osPPccccccPPso...","...oPPPooooooPPPo...","....ooo......ooo...."];
+function L(cells){return cells.concat(cells.map(function(p){return [19-p[0],p[1]]}))}  // mirror onto the right half
 function rects(g,u,ox,oy){var s="";g.forEach(function(r,y){for(var x=0;x<r.length;){var c=r[x],n=1;
  while(r[x+n]===c)n++;if(c)s+='<rect x="'+(ox+x*u)+'" y="'+(oy+y*u)+'" width="'+(n*u)+'" height="'+u+'" fill="'+c+'"/>';x+=n}});return s}
-function icon(rows,x0,y0,c){var cells=[];rows.forEach(function(r,y){for(var x=0;x<r.length;x++)if(r[x]=="x")cells.push([x0+x,y0+y])});return [cells,c]}
-function inTri(px,py,a,b,c){var d1=(px-b[0])*(a[1]-b[1])-(a[0]-b[0])*(py-b[1]),d2=(px-c[0])*(b[1]-c[1])-(b[0]-c[0])*(py-c[1]),
- d3=(px-a[0])*(c[1]-a[1])-(c[0]-a[0])*(py-a[1]);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))}
-function nearLine(px,py,pts,r){for(var i=0;i<pts.length-1;i++){var ax=pts[i][0],ay=pts[i][1],dx=pts[i+1][0]-ax,dy=pts[i+1][1]-ay,
- t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)));if(Math.hypot(px-ax-t*dx,py-ay-t*dy)<r)return true}return false}
-function sq(v){return v*v}
+function blank(){var g=[];for(var y=0;y<21;y++){g.push([]);for(var x=0;x<24;x++)g[y].push(null)}return g}
+function put(g,cells,c){cells.forEach(function(p){if(g[p[1]])g[p[1]][p[0]]=c})}
+function outline(g,cells){cells.forEach(function(p){[[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){
+ var y=p[1]+d[1],x=p[0]+d[0];if(g[y]&&x>=0&&x<24&&!g[y][x])g[y][x]=PX.o})})}
+function icon(g,rows,x0,y0,c){rows.forEach(function(r,y){for(var x=0;x<r.length;x++)if(r[x]=="x")g[y0+y][x0+x]=c})}
 function sprite(m,frame){
- var sick=m=="sick",fat=m=="stuffed"?9:7,coat=sick?"#dfe2c2":"#f1e6d4",shade=sick?"#c3c89f":"#d9c6a8",chest=sick?"#eef0d8":"#fbf6ee",
-  tail=frame?[[18,22],[21.5,21.2],[23.2,18.5],[23,15]]:[[18,22],[22,21.8],[24.3,19.4],[25,16.2]],
-  g=grid(28,26,function(px,py){var c=null,mx=px<13?px:26-px;
-   if(nearLine(px,py,tail,.95))c=PX.p;
-   if(py>11&&sq((px-13)/fat)+sq((py-18)/6)<1)c=sq((px-13)/2.8)+sq((py-17.5)/3.2)<1?chest:(px>13+fat*.5||py>21.6)?shade:coat;
-   if(sq((px-(13-fat+3.4))/2.3)+sq((py-23)/1.3)<1||sq((px-(13+fat-3.4))/2.3)+sq((py-23)/1.3)<1)c=PX.p;
-   if(inTri(mx,py,[4,.3],[4,8.5],[10.8,4]))c=inTri(mx,py,[5,2.6],[5,7.4],[8.8,4.5])?PX.i:PX.p;
-   if(sq((px-13)/8.5)+sq((py-9)/7)<1){var d=Math.hypot((px-13)/5,(py-11.2)/4);c=d<.8?PX.p:d<1?PX.q:coat}
-   return c});
- var L=function(cells){return cells.concat(cells.map(function(p){return [25-p[0],p[1]]}))},  // mirror left half onto right
-  eyesOpen=[[[9,9]],PX.w,[[10,9],[9,10]],PX.e,[[10,10]],PX.k],
-  feat={happy:[[L([[8,10],[9,9],[10,9],[11,10]]),PX.l]],
-   hot:[[L([[9,9],[10,9],[9,10],[10,10]]),PX.e],[L([[9,9]]),PX.w],[L([[10,10]]),PX.k],[L([[12,14]]),PX.t],[L([[11,13]]),PX.l]],
-   stuffed:[[L([[9,10],[10,10]]),PX.e],[L([[10,10]]),PX.k],[L([[9,9],[10,9]]),PX.p],[L([[11,14],[12,14]]),PX.l]],
-   scared:[[L([[8,8],[9,8],[10,8],[8,9],[10,9],[8,10],[9,10],[10,10]]),PX.e],[L([[9,9]]),PX.k],[L([[8,8]]),PX.w],[L([[12,14]]),PX.t]],
-   sick:[[L([[9,10],[10,10]]),PX.l],[[[11,14],[12,13],[13,14],[14,13]],PX.l]]}[m];
- put(g,L([[12,12]]),PX.n);
- feat.forEach(function(f){put(g,f[0],f[1])});
+ var sick=m=="sick",col=Object.assign({},PX,sick?{c:"#c5c79c",s:"#a3a77a",l:"#dfe0c0"}:{}),g=blank();
+ CAT.forEach(function(r,y){for(var x=0;x<20;x++)if(r[x]!=".")g[y][x]=col[r[x]]});
+ if(m=="stuffed")for(var y=14;y<19;y++){g[y][3]=col.s;g[y][16]=col.s;g[y][2]=PX.o;g[y][17]=PX.o}  // round belly
+ var tail=frame?[[16,18],[17,18],[18,17],[19,16],[19,15],[19,14]]:[[16,18],[17,18],[18,17],[18,16],[18,15],[17,14]];
+ put(g,tail,PX.P);outline(g,tail);
+ var f={happy:[[L([[5,9],[6,8],[7,8],[8,9]]),"L"],[[[8,11],[11,11],[9,12],[10,12]],"L"],[L([[5,10]]),"b"]],
+  hot:[[L([[6,8],[7,8],[6,9],[7,9]]),"e"],[L([[7,8]]),"w"],[L([[7,9]]),"k"],[[[9,11],[10,11],[9,12],[10,12]],"t"]],
+  stuffed:[[L([[5,9],[6,9],[7,9],[8,9]]),"L"],[L([[6,10],[7,10]]),"e"],[[[8,12],[9,12],[10,12],[11,12]],"L"]],
+  scared:[[L([[5,8],[6,8],[7,8],[5,9],[6,9],[7,9]]),"e"],[L([[6,9]]),"k"],[L([[5,8]]),"w"],[[[9,12],[10,12]],"t"]],
+  sick:[[L([[5,8],[6,9],[7,9]]),"L"],[[[8,12],[9,11],[10,12],[11,11]],"L"]]}[m];
+ put(g,[[9,10],[10,10]],PX.n);
+ f.forEach(function(a){put(g,a[0],PX[a[1]])});
+ if(m=="stuffed")put(g,[[9,10],[10,10]],PX.n);
  return g}
 function face(m,gen){
- var u=6,ox=16,oy=6,x,extra;
- if(m=="dead"){
-  var t=grid(28,26,function(px,py){if(py>21.5&&py<23.5&&px>2&&px<24)return PX.g;
-   if(px>7.5&&px<18.5&&py<21.6&&(py>10||sq(px-13)+sq(py-10)<sq(5.5)))return PX.s;return null});
-  put(t,[[12,15],[13,15],[12,16],[13,16],[11,13],[13,12],[14,13]],PX.r);  // paw print
-  return '<g class="sway" shape-rendering="crispEdges">'+rects(t,u,ox,oy)+'</g>'}
- extra={happy:icon([".x.x.","xxxxx",".xxx.","..x.."],21,0,PX.h),hot:icon([".x.","xxx","xxx",".x."],22,2,PX.d),
-  sick:icon(["xxxx","..x.",".x..","xxxx"],21,0,PX.z),scared:icon(["x","x","x",".","x"],23,0,PX.x)}[m];
- var lid=m=="hot"?'<g class="lid">'+rects((function(){var g=[];for(var y=0;y<26;y++)g.push([]);
-  [[9,9],[10,9],[9,10],[10,10],[15,9],[16,9],[15,10],[16,10]].forEach(function(p){g[p[1]+1][p[0]+1]=PX.q});return g})(),u,ox,oy)+'</g>':"",
-  ex="";if(extra){var eg=[];for(x=0;x<26;x++)eg.push([]);put(eg,extra[0],extra[1]);ex='<g class="pop">'+rects(eg,u,ox,oy)+'</g>'}
- return '<ellipse cx="100" cy="166" rx="'+(m=="stuffed"?66:54)+'" ry="4" fill="#000" opacity=".35"/>'+
+ var u=7.5,ox=10,oy=6,g;
+ if(m=="dead"){g=blank();
+  for(var y=3;y<20;y++)for(var x=5;x<15;x++)if(y>4||(y==4&&x>5&&x<14)||(y==3&&x>6&&x<13))g[y][x]=PX.S;
+  var cells=[];g.forEach(function(r,y){r.forEach(function(c,x){if(c)cells.push([x,y])})});outline(g,cells);
+  for(x=1;x<19;x++)g[20][x]=PX.g;
+  put(g,[[9,12],[10,12],[9,13],[10,13],[8,10],[11,10],[9,9],[10,9]],PX.R);  // paw print
+  return '<g class="sway" shape-rendering="crispEdges">'+rects(g,u,ox,oy)+'</g>'}
+ var ic=blank();
+ ({happy:function(){icon(ic,[".x.x.","xxxxx",".xxx.","..x.."],19,1,PX.h)},hot:function(){icon(ic,[".x.","xxx","xxx",".x."],20,3,PX.d)},
+  sick:function(){icon(ic,[".x.","xxx",".x."],20,1,PX.r)},scared:function(){icon(ic,["x","x","x",".","x"],21,0,PX.x)}}[m]||function(){})();
+ var lid="";if(m=="hot"){var lg=blank();put(lg,L([[6,8],[7,8],[6,9],[7,9]]),PX.P);lid='<g class="lid">'+rects(lg,u,ox,oy)+'</g>'}
+ return '<ellipse cx="'+(ox+75)+'" cy="166" rx="'+(m=="stuffed"?66:58)+'" ry="4" fill="#000" opacity=".35"/>'+
   '<g class="'+({happy:"hop",scared:"shake",sick:"slow"}[m]||"")+'" shape-rendering="crispEdges">'+
-  '<g class="f1">'+rects(sprite(m,0),u,ox,oy)+'</g><g class="f2">'+rects(sprite(m,1),u,ox,oy)+'</g>'+lid+ex+'</g>'}
+  '<g class="f1">'+rects(sprite(m,0),u,ox,oy)+'</g><g class="f2">'+rects(sprite(m,1),u,ox,oy)+'</g>'+lid+
+  '<g class="pop">'+rects(ic,u,ox,oy)+'</g></g>'}
 function lvl(v,warn,bad){return v==null?"unk":v>=bad?"bad":v>=warn?"warn":"ok"}
 function tile(label,val,cls,pct,wide){return '<div class="t '+cls+(wide?' wide':'')+'"><span>'+label+'</span><b>'+val+'</b>'+
  (pct==null?"":'<div class="bar"><i style="width:'+Math.min(100,pct)+'%"></i></div>')+'</div>'}
