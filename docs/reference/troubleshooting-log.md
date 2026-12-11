@@ -46,6 +46,15 @@ Then matched to the owner's own cat from two photos (near-black seal mask
 joined to the ears, white bib, icy blue eyes, black nose) and renamed from
 Lemmy to his real name, Toshe (pages, ntfy funeral/hatch text, phone button).
 
+**Toshe now uses a bought sprite pack (same evening):** after several hand-drawn
+attempts the owner bought "Siamese Cat Sprites with Animations" by carysaurus (itch.io).
+License: credit required (shown under the pet), NO redistribution, so the PNGs are
+git-ignored and live only in `docker/labscreen/sprites/` on lemongrab (originals in
+`sprites/orig/`, see `sprites/README.txt` to restore). `recolor.py` (in git) warms them
+toward the owner's reference: tan coat with two-tone shading, brown points/outline, cyan
+eyes. Moods: happy Sit (+Meow every 20 s), stuffed Eat, sick Sleep, hot Crouch, scared Hurt,
+dead Death (held). Server serves only `/sprites/Siamese-<Name>.png`.
+
 **Heartbeat live (same evening):** owner set the Pi-hole app password in
 `docker/labscreen/.env` (600). `/dns.json` returns lookups with no error
 (~50-85/min). Gotcha: on the A10 WebView the strip's canvas was measured

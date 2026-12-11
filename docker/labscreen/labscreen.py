@@ -208,7 +208,7 @@ def pet_loop():
 # ---- web ----
 class H(BaseHTTPRequestHandler):
     def send(self, body, ctype):
-        body = body.encode()
+        body = body if isinstance(body, bytes) else body.encode()
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
@@ -228,6 +228,11 @@ class H(BaseHTTPRequestHandler):
             self.send(json.dumps(pet), "application/json")
         elif path in ("/dots", "/pet"):
             self.send(open(os.path.join(os.path.dirname(__file__), path[1:] + ".html")).read(), "text/html; charset=utf-8")
+        elif re.fullmatch(r"/sprites/Siamese-[A-Za-z]+\.png", path):  # whitelist: no path tricks
+            try:
+                self.send(open(os.path.join(os.path.dirname(__file__), path[1:]), "rb").read(), "image/png")
+            except OSError:
+                self.send_error(404)
         else:
             self.send_error(404)
 

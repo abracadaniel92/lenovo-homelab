@@ -50,3 +50,6 @@ Thumbs.db
 *.swp
 *.swo
 **/ups_kuma_push_url
+
+# Bought sprite pack: license forbids redistribution, keep out of the public repo
+docker/labscreen/sprites/*.png
