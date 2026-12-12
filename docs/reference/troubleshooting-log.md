@@ -33,6 +33,13 @@ once by hand from `adb shell cat .../capacity .../store_mode`.
 in green and the cat moving between sit, idle and run (x changing only in run).
 Not yet looked at on the A10 itself.
 
+**Follow-up same day:** Toshe bigger (canvas 62 sprite px wide instead of 80:
+scale 8 instead of 6 on the A10, 280 dpi = 1.75 CSS px ratio). Sitting is now a
+routine: sit, often a yawn (the pack has no yawn sheet, so the Meow frames
+play slower and hold the open mouth), then sit again. Runs go to the far side
+of the narrower floor. Checked at 869x411: sit, yawn, sit, idle, run in order,
+no JS errors.
+
 ## [2026-12-11] Lab screen: Lemmy the lab pet + DNS heartbeat for the A10
 
 **Goal:** fun build ideas 2 and 3. Owner: the pet plus lemongrab's health is the

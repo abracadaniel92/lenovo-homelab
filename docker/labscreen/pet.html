@@ -57,14 +57,17 @@ nav a{font-size:3.4vh;color:#9fb0c3;padding:1vh 2.4vh;border:1px solid #243041;b
 var SAY={happy:"All good. Backups fresh, disks roomy, power steady.",hot:"Phew, it's hot in here.",
  stuffed:"I ate too much. Disk or memory is nearly full.",scared:"The power went out! I'm on battery.",
  sick:"I don't feel well. My backups are old.",dead:"Fix the backups and a new egg hatches."},fails=0;
+// W = canvas width in sprite pixels: smaller = bigger cat, less room to run. 62 gives scale 8 on the A10.
 // Toshe is drawn with "Siamese Cat Sprites" by carysaurus (bought, credit required, not in git).
 // Each sheet is a strip of 48x48 frames, cat facing right. Drawn on a canvas at a whole-number
 // scale from preloaded sheets: background-position in % showed slivers of the next frame and
 // blanked while a new sheet loaded (the "glitching"). [sheet, frames, ms per frame]
 var A={idle:["Idle",12,150],sit:["Sit",7,200],run:["Run",6,90],jump:["Jump",15,80],pounce:["Pounce",13,80],
  attack:["Attack",11,80],meow:["Meow",7,150],sleep:["Sleep",4,600],
+ // no yawn sheet in the pack: Meow played slower, holding the wide-open mouth
+ yawn:["Meow",7,170,[0,1,2,3,4,4,4,4,4,4,5,6,0,0]],
  hot:["Crouch",4,300],stuffed:["Eat",8,200],sick:["Sleep",4,600],scared:["Hurt",3,160],dead:["Death",8,220]},
- IMG={},W=80,cat={x:16,to:16,dir:1,act:"idle",f:0,left:2},curMood=null,timer=null,
+ IMG={},W=62,cat={x:7,to:7,dir:1,act:"idle",f:0,left:2},curMood=null,timer=null,
  pc=document.getElementById("pet"),pb=document.getElementById("petbox"),pg=pc.getContext("2d"),ps=1,pw=0;
 for(var k in A)if(!IMG[A[k][0]]){IMG[A[k][0]]=new Image();IMG[A[k][0]].src="sprites/Siamese-"+A[k][0]+".png"}
 function psize(){var d=window.devicePixelRatio||1;pw=pb.clientWidth;
@@ -72,13 +75,17 @@ function psize(){var d=window.devicePixelRatio||1;pw=pb.clientWidth;
  pc.width=W*ps;pc.height=48*ps;pc.style.width=W*ps/d+"px";pc.style.height=48*ps/d+"px"}
 // What happy Toshe does next. Run only moves while the run frames play (4 px a frame), so no sliding.
 // ponytail: plain weighted dice, no memory of what came before. Upgrade path: a transition table.
-function next(){cat.f=0;
+function next(){cat.f=0;var was=cat.act;
  if(curMood!="happy"){cat.act=curMood;cat.left=1e9;return}
+ // sitting is a routine: sit a while, maybe yawn, sit a bit more
+ if(was=="yawn"){cat.act="sit";cat.left=2;return}
+ if(was=="sit"&&!cat.yawned&&Math.random()<.6){cat.act="yawn";cat.left=1;cat.yawned=1;return}
+ cat.yawned=0;
  var r=Math.random(),night=wx&&!wx.day;
- cat.act=night&&r<.35?"sleep":r<.28?"idle":r<.55?"run":r<.7?"sit":r<.78?"meow":r<.86?"jump":r<.93?"pounce":"attack";
+ cat.act=night&&r<.35?"sleep":r<.22?"idle":r<.45?"run":r<.68?"sit":r<.74?"meow":r<.82?"jump":r<.9?"pounce":"attack";
  cat.left={idle:2,sit:3,sleep:8}[cat.act]||1;
- // the body sits at x 4..44 of its frame (either way round), so the frame may start at -4..36
- if(cat.act=="run")do cat.to=Math.round(Math.random()*40)-4;while(Math.abs(cat.to-cat.x)<20);
+ // the body sits at x 4..44 of its frame (either way round), so the frame may start at -4..W-44: run to the far side
+ if(cat.act=="run")cat.to=cat.x<(W-48)/2?W-44-Math.round(Math.random()*6):Math.round(Math.random()*6)-4;
  else if(Math.random()<.3)cat.dir=-cat.dir}  // turn round now and then
 function step(){var a=A[cat.act],img=IMG[a[0]];
  if(pb.clientWidth!==pw)psize();  // the WebView may lay out after the first measure
@@ -86,9 +93,9 @@ function step(){var a=A[cat.act],img=IMG[a[0]];
  pg.clearRect(0,0,pc.width,pc.height);
  if(img.complete&&img.naturalWidth){pg.save();pg.imageSmoothingEnabled=false;
   pg.translate((cat.dir<0?cat.x+48:cat.x)*ps,0);pg.scale(cat.dir,1);
-  pg.drawImage(img,cat.f*48,0,48,48,0,0,48*ps,48*ps);pg.restore()}
+  pg.drawImage(img,(a[3]?a[3][cat.f]:cat.f)*48,0,48,48,0,0,48*ps,48*ps);pg.restore()}
  if(cat.act=="run"&&cat.x==cat.to)next();
- else if(++cat.f>=a[1]){if(cat.act=="dead")cat.f=a[1]-1;else{cat.f=0;if(--cat.left<=0)next()}}  // dead stays down
+ else if(++cat.f>=(a[3]?a[3].length:a[1])){if(cat.act=="dead")cat.f=a[1]-1;else{cat.f=0;if(--cat.left<=0)next()}}  // dead stays down
  timer=setTimeout(step,A[cat.act][2])}
 function face(m){if(m===curMood)return;curMood=m;next();clearTimeout(timer);step()}
 addEventListener("resize",psize);psize();
