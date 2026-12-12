@@ -208,6 +208,16 @@ def get_weather(now):
     return weather
 
 
+def phone_battery(path="/data/phone-battery"):
+    # "<percent> <store_mode>", written hourly by scripts/health.d/75-phone.sh (adb over USB):
+    # the page can't read it itself (http origin, and the kiosk hides the status bar).
+    try:
+        pct, cap = open(path).read().split()[:2]
+        return {"pct": int(pct), "cap": cap == "1", "age": int(time.time() - os.stat(path).st_mtime)}
+    except (OSError, ValueError):
+        return None
+
+
 def pet_loop():
     global pet
     try:
@@ -218,7 +228,7 @@ def pet_loop():
         now = time.time()
         facts = {"temp": cpu_temp(), "disks": disk_pct(), "ups": ups_status(), "stale": stale_backups(now),
                  "cpu": cpu_pct(), "ram": ram_pct(), "load": open("/proc/loadavg").read().split()[0],
-                 "uptime": float(open("/proc/uptime").read().split()[0]), "weather": get_weather(now)}
+                 "uptime": float(open("/proc/uptime").read().split()[0]), "weather": get_weather(now), "phone": phone_battery()}
         state, note = judge(state, facts, now)
         json.dump(state, open(STATE + ".tmp", "w"))
         os.replace(STATE + ".tmp", STATE)
@@ -299,6 +309,11 @@ def selftest():
     assert 0 <= ram_pct() <= 100 and cpu_pct() is None
     time.sleep(0.3)
     assert cpu_pct() is not None
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".bat") as f:
+        f.write("68 1\n"); f.flush()
+        assert phone_battery(f.name) == {"pct": 68, "cap": True, "age": 0}
+    assert phone_battery("/nonexistent") is None
     print("selftest ok")
 
 

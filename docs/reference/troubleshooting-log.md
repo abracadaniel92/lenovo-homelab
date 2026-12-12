@@ -5,6 +5,34 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-12] Lab screen: Toshe roams on a canvas; phone battery chip
+
+**Symptom:** Toshe "glitched" all the time. Cause: the sprite sheet was a CSS
+background moved by `background-position` in %, so a box that was not a whole
+number of pixels showed slivers of the neighbouring frame, and every sheet swap
+(the meow every 20 s) blanked the cat until the new PNG loaded.
+
+**Change (live, `docker/labscreen/` is the live folder):** `pet.html` draws the
+48x48 frames on a canvas at a whole-number scale from sheets preloaded once.
+When happy, Toshe picks idle, sit, run, meow, jump, pounce or attack (sleep is
+likelier at night), turns round now and then, and only moves while the Run
+frames play (4 px per frame), so no sliding. Other moods keep one animation.
+Phone battery: `scripts/health.d/75-phone.sh` (hourly, adb over USB) also writes
+`docker/labscreen/data/phone-battery` (`<percent> <store_mode>`); `labscreen.py`
+adds it to `pet.json` as `phone`; the page shows a chip: green under 95 % with
+the cap on, amber at 95 %+ or cap off (battery swelling risk), red under 40 %,
+grey if the reading is over 3 h old. The kiosk hides Android's status bar and
+the page can't use the Battery API (plain http origin), hence the detour.
+`.gitignore`: `docker/labscreen/sprites/orig/` (bought originals, no redistribution).
+
+**Commands:** `docker restart labscreen` (Python change); battery file seeded
+once by hand from `adb shell cat .../capacity .../store_mode`.
+
+**Verification:** `labscreen.py --selftest` ok (new `phone_battery` asserts);
+`pet.json` has `phone: {pct: 70, cap: true}`; page at 869x411 shows "phone 70 %"
+in green and the cat moving between sit, idle and run (x changing only in run).
+Not yet looked at on the A10 itself.
+
 ## [2026-12-11] Lab screen: Lemmy the lab pet + DNS heartbeat for the A10
 
 **Goal:** fun build ideas 2 and 3. Owner: the pet plus lemongrab's health is the

@@ -24,6 +24,8 @@ elif ! command -v adb >/dev/null 2>&1; then
 else
     phone_batt=$(timeout 15 adb shell 'cat /sys/class/power_supply/battery/capacity /sys/class/power_supply/battery/store_mode' 2>/dev/null | tr -d '\r' | paste -sd' ')
     read -r phone_cap phone_store <<<"$phone_batt"
+    # for the lab screen's battery chip (docker/labscreen, reads data/phone-battery)
+    [[ ${phone_cap:-} =~ ^[0-9]+$ ]] && echo "$phone_cap ${phone_store:-?}" >/opt/homelab/docker/labscreen/data/phone-battery 2>/dev/null
     if ! [[ ${phone_cap:-} =~ ^[0-9]+$ ]]; then
         log "WARNING: phone SSH up but battery unreadable over USB adb (cable?)"
         send_slack_notification "⚠️ Lab phone: battery unreadable" "SSH is up, but adb over USB returned '${phone_batt}'. Cable unplugged or adb off?" "⚠️"

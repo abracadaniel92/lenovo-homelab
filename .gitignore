@@ -53,3 +53,4 @@ Thumbs.db
 
 # Bought sprite pack: license forbids redistribution, keep out of the public repo
 docker/labscreen/sprites/*.png
+docker/labscreen/sprites/orig/
