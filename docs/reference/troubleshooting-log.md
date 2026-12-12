@@ -5,6 +5,25 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-12] Tarpit: more scanner paths trapped
+
+**Finding:** 0 catches ~14 h after going public. Caddy access log (3 days,
+2026-12-09..12): scanners are rare here, about 5 bursts in 3 days (subdomains
+only appear on a wildcard certificate, so bots must guess them), and none since
+the tarpit went live. They opened with `/.env`, `/.git/HEAD`, `/wp-*`, which
+were already trapped.
+
+**Change (live, config.d is a directory mount):** `docker/caddy/config.d/01-tarpit.caddy`
+`@tarpit` gained paths seen in those scans: `/.git-credentials /.gitmodules
+/.svn/* /.hg/* /wp-config* /phpinfo.php /info.php`. Kept root-anchored on
+purpose: "anywhere" rules like `*.env` / `*.sql` would also catch real files
+opened through Nextcloud WebDAV. Validated, `docker restart caddy`.
+
+**Verification:** `verify-services.sh` all healthy; through the tunnel,
+`tickets.gmojsoski.com` `/info.php`, `/.gitmodules`, `/wp-config.bak`, `/.env`
+dripped 3 bytes in 8 s, `/` 200; `/.svn/entries` via local Caddy dripped too.
+The 5 test rows were deleted from `tarpit.db` (0 rows left).
+
 ## [2026-12-12] Lab screen: Toshe roams on a canvas; phone battery chip
 
 **Symptom:** Toshe "glitched" all the time. Cause: the sprite sheet was a CSS
