@@ -27,6 +27,16 @@
       "allowedVersions": "<12"
     },
     {
+      "description": "Linkwarden's Meilisearch follows the version Linkwarden's own compose ships (v1.13.3 as of 2026-12). Bump by hand when Linkwarden does (dumpless upgrade, see log 2026-09-27).",
+      "matchFileNames": [
+        "docker/linkwarden/**"
+      ],
+      "matchPackageNames": [
+        "getmeili/meilisearch"
+      ],
+      "enabled": false
+    },
+    {
       "description": "One PR per stack for minor/patch bumps; majors stay separate (each needs its own session).",
       "matchFileNames": [
         "docker/**"
