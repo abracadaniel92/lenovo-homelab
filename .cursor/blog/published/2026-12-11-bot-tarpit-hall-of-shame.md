@@ -20,4 +20,4 @@
 
 **Priority:** (filled in at approval: `next`, `soon`, `someday`)
 
-**Published:** (URL, once live)
+**Published:** https://gmojsoski.com/blog/bot-tarpit-hall-of-shame (2026-12-14). Image: `assets/2026-12-14-tarpit-hall-of-shame.png` (portfolio_v2 `public/blog/tarpit-hall-of-shame.png`), the last two rows (owner test visits, MK) cropped out. Monthly recap posts follow, reminder on the 1st via ntfy.
