@@ -5,6 +5,31 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-14] Renovate: five image bumps merged; immich_redis off the space path
+
+**Change:** merged PRs #139 (valkey:9 digest, Immich), #135 (Portainer
+2.45.5), #136 (Homepage v2.10.0), #137 + #138 (tarpit, labscreen
+python:3.13-alpine -> 3.15-alpine; stdlib only). `git pull --ff-only` on main.
+Recreated from `/opt/homelab/docker/<stack>`: `tarpit`, `labscreen`, and
+`docker compose up -d --no-deps redis` for Immich. `immich_redis` had been
+started from the old `/home/goce/Desktop/Cursor projects/...` path; it now
+carries `/opt/homelab/docker/immich` like the rest of the stack.
+
+**Not live yet (live compose is outside the repo):** Homepage
+(`/home/docker-projects/homepage`, still v2.9.1) and Portainer
+(`/mnt/ssd/docker-projects/portainer`, runs `:latest`, repo pins 2.45.5).
+
+**Held:** #127 travelsync python 3.11 -> 3.15 (pip deps such as OpenCV may lack
+3.15 wheels; test a build first). #125 Meilisearch v1.13.3 -> v1.60.1 for
+Linkwarden is under discussion: the index format needs a dump or dumpless
+upgrade, so it must not be merged blindly.
+
+**Verification:** `grep -c SQLITE_TAR` = 1. `immich_redis` healthy,
+`valkey-cli ping` PONG; immich_server logged "missing 'error' handler" only
+during the restart, then 0 errors; `immich.gmojsoski.com/api/server/ping`
+pong. `shame.gmojsoski.com` 200; `/wp-login.php` via a tunnel host drips.
+labscreen `/pet.json` and `/dns.json` 200 (`/` is 404 by design).
+
 ## [2026-12-12] Tarpit: more scanner paths trapped
 
 **Finding:** 0 catches ~14 h after going public. Caddy access log (3 days,
