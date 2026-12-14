@@ -4,7 +4,7 @@
 # Data: ./data/pet.json on the /home NVMe (gitignored, a few hundred bytes).
 services:
   labscreen:
-    image: python:3.13-alpine
+    image: python:3.15-alpine
     container_name: labscreen
     restart: unless-stopped
     command: ["python3", "-I", "/app/labscreen.py"]
