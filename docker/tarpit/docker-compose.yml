@@ -12,6 +12,9 @@ services:
     volumes:
       - ./tarpit.py:/app/tarpit.py:ro
       - ./data:/data
+      # Read-only: counts docker-*.scope dirs for /stats.json (container count
+      # without the Docker socket). 2026-12-15.
+      - /sys/fs/cgroup/system.slice:/host-cgroup:ro
     # Attacker-facing: no root, no capabilities, read-only image, small limits.
     user: "1000:1000"
     read_only: true

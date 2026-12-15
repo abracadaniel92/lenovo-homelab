@@ -4,13 +4,14 @@
 Caddy sends scanner paths (/wp-admin, /.env, ...) here. Every path except "/"
 gets an endless fake page full of links deeper into the maze, dripped one
 byte every DRIP seconds. "/" is the public hall of shame: the bots that stayed
-stuck longest. Stdlib only.
+stuck longest. "/stats.json" feeds the "mission control" panel on
+gmojsoski.com (2026-12-15). Stdlib only.
 
 Run:        python3 tarpit.py            (listens on :8080, db in /data)
 Self-check: python3 tarpit.py --selftest
 """
 import asyncio
-import calendar, html, os, random, sqlite3, string, sys, time
+import calendar, html, json, os, random, sqlite3, string, sys, time
 
 PORT = int(os.environ.get("PORT", 8080))
 DB = os.environ.get("DB", "/data/tarpit.db")
@@ -18,6 +19,10 @@ DRIP = float(os.environ.get("DRIP", 2))   # seconds between bytes
 MAX_CONN = 300                            # stuck bots at once; extra ones get a plain 404
 MAX_SECONDS = 6 * 3600                    # ponytail: hard cap per bot, so nothing lingers forever
 KEEP_DAYS = 90
+# Host cgroup tree, mounted read-only: one docker-<id>.scope dir per running
+# container. Lets the stats count containers without the Docker socket, which
+# an attacker-facing container must never get.
+CGROUP = os.environ.get("CGROUP", "/host-cgroup")
 
 stuck = 0
 db = None
@@ -80,6 +85,27 @@ got an endless page, one byte every {DRIP:g} seconds. These stayed the longest (
 <tbody>{trs}</tbody></table></body></html>"""
 
 
+def month_start():
+    t = time.gmtime()
+    return calendar.timegm((t.tm_year, t.tm_mon, 1, 0, 0, 0)), time.strftime("%B", t)
+
+
+def stats():
+    """Small public JSON for gmojsoski.com. Counts only, no addresses."""
+    start, month = month_start()
+    bots, secs = db.execute("SELECT COUNT(DISTINCT ip), COALESCE(SUM(seconds),0) FROM visits WHERE ts >= ?",
+                            (start,)).fetchone()
+    try:
+        containers = sum(1 for d in os.listdir(CGROUP) if d.startswith("docker-") and d.endswith(".scope"))
+    except OSError:
+        containers = None
+    with open("/proc/uptime") as f:  # /proc/uptime is the host's, even in a container
+        uptime_days = float(f.read().split()[0]) / 86400
+    return {"as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "month": month,
+            "containers": containers, "uptime_days": round(uptime_days, 1),
+            "bots_month": bots, "bot_hours_month": round(secs / 3600, 1), "stuck": stuck}
+
+
 def maze_bytes(path):
     yield from (b"<!DOCTYPE html><html><head><title>Index of " + html.escape(path).encode() +
                 b"</title></head><body><h1>Index of " + html.escape(path).encode() + b"</h1><pre>\n")
@@ -108,6 +134,14 @@ async def handle(reader, writer):
         writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
                      b"Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'\r\n"
                      b"Cache-Control: no-store\r\nConnection: close\r\n"
+                     b"Content-Length: " + str(len(body)).encode() + b"\r\n\r\n" + body)
+        await writer.drain()
+        writer.close()
+        return
+    if path == "/stats.json":
+        body = json.dumps(stats()).encode()
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                     b"Access-Control-Allow-Origin: *\r\nCache-Control: max-age=60\r\nConnection: close\r\n"
                      b"Content-Length: " + str(len(body)).encode() + b"\r\n\r\n" + body)
         await writer.drain()
         writer.close()
@@ -179,6 +213,14 @@ async def selftest():
     assert ">NL<" in page and "/.env" in page
     assert "Today's catch: <strong>1 bot</strong>" in page and "Bot of " in page and "(NL), stuck" in page
     assert mask("2001:db8:1:2::5") == "2001:db8:…"
+
+    r, w = await asyncio.open_connection("127.0.0.1", port)
+    w.write(b"GET /stats.json HTTP/1.1\r\nHost: x\r\n\r\n")
+    resp = (await r.read()).decode()
+    assert "Access-Control-Allow-Origin: *" in resp
+    s = json.loads(resp.split("\r\n\r\n", 1)[1])
+    assert s["bots_month"] == 1 and s["stuck"] == 0 and s["uptime_days"] > 0, s
+    assert "203.0" not in resp, "stats must not leak addresses"
     server.close()
     print("selftest ok")
 

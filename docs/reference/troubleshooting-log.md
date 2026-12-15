@@ -5,6 +5,28 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-15] Tarpit: /stats.json for the gmojsoski.com mission control panel
+
+**Goal:** owner asked for live numbers in the new "mission control" panel on
+the portfolio's home lab section.
+
+**Change (live, docker/tarpit runs from the repo):** `tarpit.py` answers
+`/stats.json` (counts only: containers, uptime, bots and bot-hours this UTC
+month, stuck now; `Access-Control-Allow-Origin: *`, `max-age=60`). Container
+count = `docker-*.scope` dirs in the host cgroup tree, mounted read-only
+(`/sys/fs/cgroup/system.slice:/host-cgroup:ro`) so the attacker-facing
+container never gets the Docker socket. Uptime from `/proc/uptime` (host's).
+`cd /opt/homelab/docker/tarpit && docker compose up -d` (recreated for the mount).
+
+**Verification:** `python3 tarpit.py --selftest` ok (new asserts: CORS header,
+counts, no addresses in the JSON). `https://shame.gmojsoski.com/stats.json`
+200 `application/json`, containers 35 = `docker ps -q | wc -l`; `/` 200;
+`https://cal.gmojsoski.com/.env` still drips. Portfolio side: connect-src
+gained `https://shame.gmojsoski.com` in portfolio_v2 `public/_headers`. The
+Caddy fallback copy of that CSP (`config.d/10-gmojsoski-home.caddy`) is NOT
+changed (sacred file, needs owner OK); on the fallback the panel just shows
+its snapshot.
+
 ## [2026-12-14] Renovate: five image bumps merged; immich_redis off the space path
 
 **Change:** merged PRs #139 (valkey:9 digest, Immich), #135 (Portainer
