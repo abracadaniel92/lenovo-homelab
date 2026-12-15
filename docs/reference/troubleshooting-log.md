@@ -23,9 +23,10 @@ counts, no addresses in the JSON). `https://shame.gmojsoski.com/stats.json`
 200 `application/json`, containers 35 = `docker ps -q | wc -l`; `/` 200;
 `https://cal.gmojsoski.com/.env` still drips. Portfolio side: connect-src
 gained `https://shame.gmojsoski.com` in portfolio_v2 `public/_headers`. The
-Caddy fallback copy of that CSP (`config.d/10-gmojsoski-home.caddy`) is NOT
-changed (sacred file, needs owner OK); on the fallback the panel just shows
-its snapshot.
+Caddy fallback copy of that CSP (`config.d/10-gmojsoski-home.caddy`) got the
+same `connect-src` addition after the owner OK'd it (one line plus a comment;
+nothing removed). Validated, `docker restart caddy`, `verify-services.sh` all
+healthy, fallback CSP header now lists shame.gmojsoski.com.
 
 ## [2026-12-14] Renovate: five image bumps merged; immich_redis off the space path
 
