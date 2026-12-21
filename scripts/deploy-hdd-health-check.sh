@@ -1,11 +1,11 @@
 #!/bin/bash
 ###############################################################################
-# Deploy HDD health check to /usr/local/bin and enable systemd timer
+# Link HDD health check into /usr/local/bin and enable systemd timer
 # Run from anywhere: bash /path/to/Pi-version-control/scripts/deploy-hdd-health-check.sh
 #
-# Status: ACTIVE — manual deploy script. Run after editing
-# scripts/hdd-health-check.sh to push the new version to /usr/local/bin/ and
-# (re)enable the systemd timer at systemd/hdd-health-check.timer.
+# Status: ACTIVE — manual setup script. Edits to scripts/hdd-health-check.sh
+# are live through the /usr/local/bin symlink; run this only to (re)create the
+# link and (re)install/enable systemd/hdd-health-check.{service,timer}.
 ###############################################################################
 
 set -e
@@ -17,13 +17,10 @@ REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 echo "Repo root: $REPO_DIR"
 echo ""
 
-# Copy script and module
-echo "Copying scripts to /usr/local/bin..."
-sudo cp "$REPO_DIR/scripts/hdd-health-check.sh" /usr/local/bin/
-sudo chmod +x /usr/local/bin/hdd-health-check.sh
-sudo mkdir -p /usr/local/bin/health.d
-sudo cp "$REPO_DIR/scripts/health.d/40-disk-smart.sh" /usr/local/bin/health.d/
-
+# Symlink, never a copy: the copy drifted (log 2026-12-21). The script reads
+# its module and ntfy-push.sh from /opt/homelab/scripts itself.
+echo "Linking /usr/local/bin/hdd-health-check.sh -> /opt/homelab/scripts..."
+sudo ln -sfn /opt/homelab/scripts/hdd-health-check.sh /usr/local/bin/hdd-health-check.sh
 
 # Systemd units
 echo "Installing systemd units..."

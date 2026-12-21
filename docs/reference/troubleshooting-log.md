@@ -5,6 +5,14 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-21] deploy-hdd-health-check.sh links instead of copying
+
+Follow-up to the entry below. `scripts/deploy-hdd-health-check.sh` now runs
+`ln -sfn /opt/homelab/scripts/hdd-health-check.sh /usr/local/bin/` instead of
+`cp`-ing the script and its module over the symlink, so it is safe to run
+again. Still installs the two systemd units (repo copies identical to
+`/etc/systemd/system`, checked with diff). Not run (no sudo); shellcheck clean.
+
 ## [2026-12-21] Disk check read stale copies beside its /usr/local/bin symlink
 
 **Found while** deleting `scripts/health_webhook_url` (owner's request, done).
