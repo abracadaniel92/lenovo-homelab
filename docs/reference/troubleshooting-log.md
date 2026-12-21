@@ -5,6 +5,28 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-21] Disk check read stale copies beside its /usr/local/bin symlink
+
+**Found while** deleting `scripts/health_webhook_url` (owner's request, done).
+`hdd-health-check.service` runs `/usr/local/bin/hdd-health-check.sh`, a
+symlink since 2026-10-08, and the script took `SCRIPT_DIR` from the link's
+folder. So it kept using `/usr/local/bin/health.d/40-disk-smart.sh` (a March
+copy that still checks the decommissioned disk1/disk2/disk_old) and
+`/usr/local/bin/health_webhook_url`, and would not have found `ntfy-push.sh`
+after today's ntfy switch.
+
+**Change (live via /opt/homelab):** `hdd-health-check.sh`
+`SCRIPT_DIR=/opt/homelab/scripts` (fixed; `readlink -f` would resolve to the
+repo path with a space). `deploy-hdd-health-check.sh`: dropped the webhook copy.
+
+**Verification:** dry run through the symlink as goce with a dead ntfy topic:
+only `ssd_1tb` checked (current module); smartctl "Permission denied" as
+expected without root. First real run: tomorrow 11:00.
+
+**Left for the owner (root-owned):** `/usr/local/bin/health_webhook_url` and
+`/usr/local/bin/health.d/` are now unused. `deploy-hdd-health-check.sh` still
+`sudo cp`s the script over the symlink; don't run it (use `link-usr-local-bin.sh`).
+
 ## [2026-12-21] Alerts: Mattermost webhook was dead, all alerts now go to ntfy
 
 **Symptom:** while fixing the lab phone (phone log, same date),

@@ -9,7 +9,10 @@
 ###############################################################################
 
 LOG_FILE="/var/log/hdd-health-check.log"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Fixed path: the unit runs /usr/local/bin/hdd-health-check.sh, a symlink, and
+# dirname of the link found stale copies in /usr/local/bin (old disk list, no
+# ntfy-push.sh). readlink -f would hit the repo path with a space (log 2026-09-25).
+SCRIPT_DIR=/opt/homelab/scripts
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE" 2>/dev/null || echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1"

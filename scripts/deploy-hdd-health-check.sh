@@ -24,13 +24,6 @@ sudo chmod +x /usr/local/bin/hdd-health-check.sh
 sudo mkdir -p /usr/local/bin/health.d
 sudo cp "$REPO_DIR/scripts/health.d/40-disk-smart.sh" /usr/local/bin/health.d/
 
-# Webhook (optional; skip if not present)
-if [ -f "$REPO_DIR/scripts/health_webhook_url" ]; then
-    sudo cp "$REPO_DIR/scripts/health_webhook_url" /usr/local/bin/
-    echo "  health_webhook_url copied"
-else
-    echo "  WARNING: $REPO_DIR/scripts/health_webhook_url not found; create it or copy manually for Mattermost alerts"
-fi
 
 # Systemd units
 echo "Installing systemd units..."
