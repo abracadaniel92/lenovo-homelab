@@ -80,7 +80,6 @@ graph TB
             subgraph MonitoringAutomation["🛡️ Monitoring & Automation"]
                 HEALTH_CHECK["Enhanced Health Check<br/>Timer: Every hour<br/>Script: /usr/local/bin/<br/>enhanced-health-check.sh"]
                 BACKUP_VERIFY["Backup Verification<br/>Hourly via Health Check<br/>verify-backups.sh"]
-                PI_MONITORING["System Bot<br/>Health Reports<br/>Every 5 days<br/>→ Mattermost"]
             end
 
             subgraph BackupSystem["💾 Backup System"]
@@ -161,10 +160,7 @@ graph TB
     HEALTH_CHECK -->|Cloudflare Config<br/>Validation| CLOUDFLARED_1
     HEALTH_CHECK -->|Caddyfile<br/>Validation| CADDY
     HEALTH_CHECK -->|Resource Monitoring<br/>Memory ≥85% warn<br/>Disk ≥80% warn| ThinkCentre
-    HEALTH_CHECK -->|Alerts @here/@all| MATTERMOST_APP
     BACKUP_VERIFY -->|Hourly Integrity<br/>Checks| LOCAL_BACKUPS
-    BACKUP_VERIFY -->|Backup Alerts @all| MATTERMOST_APP
-    PI_MONITORING -->|System Health<br/>Every 5 days| MATTERMOST_APP
 
     %% Uptime Kuma Monitoring
     UPTIME_KUMA -->|Monitor All<br/>Services| CADDY
@@ -206,7 +202,7 @@ graph TB
     class NEXTCLOUD_APP,VAULTWARDEN,NGINX_VW,GOKAPI,TRAVELSYNC storage
     class PAPERLESS_WEB,MATTERMOST_APP,OUTLINE_APP productivity
     class KITCHENOWL,GOATCOUNTER,LINKWARDEN,UPTIME_KUMA,PORTAINER,HOMEPAGE,PLANNING_POKER,BOOKMARKS utility
-    class HEALTH_CHECK,BACKUP_VERIFY,PI_MONITORING,UPTIME_KUMA_PI,PIHOLE,UNBOUND monitoring
+    class HEALTH_CHECK,BACKUP_VERIFY,UPTIME_KUMA_PI,PIHOLE,UNBOUND monitoring
     class LOCAL_BACKUPS,BACKUP_SCRIPTS,B2_SYNC backup
     class NEXTCLOUD_DB,MATTERMOST_DB,PAPERLESS_REDIS,OUTLINE_DB,OUTLINE_REDIS database
 ```
@@ -256,8 +252,6 @@ graph TB
 2. **Docker Restart Policies**: Auto-restart on failure
 3. **Cloudflare Tunnel**: 2 replicas for redundancy
 4. **Uptime Kuma**: External monitoring (60s intervals) + secondary Pi instance
-5. **System Reports**: Every 5 days to Mattermost
-6. **Analytics Reports**: Weekly (Sunday 10 AM) to Mattermost
 
 **Health Check Features**:
 - Cloudflare Tunnel config validation (127.0.0.1 → localhost auto-fix)
