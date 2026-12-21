@@ -5,6 +5,26 @@ Same format as the lemongrab log at
 [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md).
 The IMEI and serial number are kept out of this public repo.
 
+## [2026-12-21] Correction: the outage was the phone's Wi-Fi, not Pi-hole
+
+The "Off Wi-Fi" entry below blames DNS. Wrong: DNS failed only because nothing
+got through. Evidence:
+- `~/.lab-watch/*.hist` on the phone: internet (1.1.1.1), lemongrab and Pi
+  pings by IP all `fail` from 13:30 to 14:35, `ok` again from 14:40 (after the
+  Wi-Fi off/on). UPS `unknown` in the same window.
+- `dumpsys wifi`: the phone kept rejoining POSOHIN (RSSI about -40) and got a
+  DHCP lease every few minutes (`CMD_IP_CONFIGURATION_SUCCESSFUL`), then lost
+  it again (`CMD_IP_CONFIGURATION_LOST`, Android's neighbour-reachability check).
+  So it could join the router but could not reach any host on the LAN.
+- Reconnecting many times did not help; one Wi-Fi off/on (a full reset of the
+  Wi-Fi chip) fixed it at once. Points at the phone's Wi-Fi driver getting
+  stuck, not at the router or Pi-hole. Same pattern on 2026-12-18 about 09:00
+  (blocklist entries plus a 🚨 at 09:21).
+
+The auto Wi-Fi off/on in `75-phone.sh` is therefore the right fix. The Pi-hole
+log was not read: lemongrab's key is not authorised on the Pi (port 222 says
+`Permission denied (publickey)`), and it was not needed.
+
 ## [2026-12-21] Health check turns Wi-Fi off/on when the phone is unreachable
 
 **Change (lemongrab, live via /opt/homelab):** `scripts/health.d/75-phone.sh`:
