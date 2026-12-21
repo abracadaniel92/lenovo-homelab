@@ -5,6 +5,26 @@ Same format as the lemongrab log at
 [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md).
 The IMEI and serial number are kept out of this public repo.
 
+## [2026-12-21] Off Wi-Fi: Android blocked the router after DNS failures
+
+**Symptom:** "🚨 Lab phone unreachable". Phone on, USB adb fine, sshd and
+crond running, but Wi-Fi was "enabled, not connected" and the IP did not answer ping.
+
+**Cause:** from about 13:30, Android's connectivity probes failed because DNS
+lookups via Pi-hole (192.168.1.98) failed (`UnknownHostException`). Each
+failure put the only access point (POSOHIN, `d6:92:5e:23:a9:09`) on Android's
+blocklist (`REASON_NETWORK_VALIDATION_FAILURE`), for longer each time. The
+last block ran to 00:56 the next day. At 14:30 Pi-hole answered normally from
+lemongrab, so the DNS problem had passed but the block was still on. Why DNS
+failed is unknown (no SSH to the Pi on port 22 from lemongrab to check its log).
+
+**Fix (live, over USB adb from lemongrab):**
+`adb shell 'cmd wifi set-wifi-enabled disabled; sleep 3; cmd wifi set-wifi-enabled enabled'`
+(turning Wi-Fi off and on clears the blocklist).
+
+**Verification:** Wi-Fi connected to POSOHIN, network VALIDATED; port 8022
+open; `75-phone.sh` with stub notifiers: "Phone: SSH up, battery 67%, charge cap on".
+
 ## [2026-12-11] Main screen is now Lemmy (lab pet) on lemongrab
 
 **Change:** `lab-watch.sh` writes the four-tile dashboard to `~/www/status.html`
