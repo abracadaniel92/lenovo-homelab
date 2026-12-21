@@ -32,49 +32,16 @@ log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
 }
 
-# Mattermost notification function
+# Alerts go to ntfy (phone push), title only: the topic is on public ntfy.sh
+# and bodies carry paths and log lines, so bodies stay in this log. Mattermost
+# was dropped 2026-12-21 (its webhook had been deleted; every post got HTTP 400
+# since 2026-11-19, so ⚠️ alerts reached nobody). Name kept: every module calls it.
 send_slack_notification() {
     local title="$1"
-    local message="$2"
     local icon="${3:-🚨}"
-
-    # Criticals also go to the phone (title only, deduped). Before the webhook
-    # check, so a missing Mattermost webhook does not silence the push too.
-    if [ "$icon" = "🚨" ]; then
-        "$SCRIPT_DIR/ntfy-push.sh" "$title" 2>&1 | while read -r l; do log "ERROR: $l"; done
-    fi
-
-    # Get webhook from environment or file
-    WEBHOOK_URL=$(cat "$SCRIPT_DIR/health_webhook_url" 2>/dev/null || echo "")
-    if [ -z "$WEBHOOK_URL" ]; then
-        log "WARNING: Notification webhook URL not found in $SCRIPT_DIR/health_webhook_url"
-        return
-    fi
-
-    # JSON via python rather than string interpolation: alert bodies carry file
-    # paths, log excerpts and backticks, and a single quote or backslash would
-    # produce invalid JSON that Mattermost rejects. notify-unit-failure.sh takes
-    # the same approach for the same reason.
-    local payload
-    payload=$(python3 -c 'import json,sys; print(json.dumps({"text": f"{sys.argv[1]} **{sys.argv[2]}**\n{sys.argv[3]}"}))' \
-        "$icon" "$title" "$message" 2>/dev/null)
-    if [ -z "$payload" ]; then
-        log "ERROR: could not encode notification payload for: $title"
-        return 1
-    fi
-
-    # The delivery result was previously discarded, so a rotated webhook or a
-    # Mattermost outage silenced every alert with no trace in the log. An
-    # alerting path that cannot report its own failure is the bug this whole
-    # system was built to stop having.
-    local response http_code
-    response=$(curl -s -w '\n%{http_code}' --max-time 15 -X POST \
-        -H 'Content-Type: application/json' --data "$payload" "$WEBHOOK_URL" 2>&1)
-    http_code=$(printf '%s' "$response" | tail -1)
-    if [ "$http_code" != "200" ]; then
-        log "ERROR: notification FAILED to send (HTTP ${http_code:-none}): $title"
-        return 1
-    fi
+    local prio=default
+    [ "$icon" = "🚨" ] && prio=high
+    NTFY_PRIORITY=$prio "$SCRIPT_DIR/ntfy-push.sh" "$title" 2>&1 | while read -r l; do log "ERROR: $l"; done
 }
 
 # Treats any 2xx/3xx as up. The previous version was `curl -s ... ; return $?`,

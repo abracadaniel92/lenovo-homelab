@@ -5,6 +5,36 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-21] Alerts: Mattermost webhook was dead, all alerts now go to ntfy
+
+**Symptom:** while fixing the lab phone (phone log, same date),
+`/var/log/enhanced-health-check.log` showed `notification FAILED to send
+(HTTP 400)` for every alert since 2026-11-19 (18 of them). 🚨 alerts still
+reached the phone via ntfy; ⚠️ alerts went only to Mattermost, so nobody saw
+them for a month. The daily disk check posted to the same webhook with its
+result thrown away.
+
+**Cause:** Mattermost's own log: `resource "IncomingWebhook" not found`. The
+incoming webhook had been deleted in Mattermost.
+
+**Change (live via /opt/homelab):** owner prefers ntfy, so Mattermost is
+dropped from alerting. `health-check-engine.sh` `send_slack_notification`
+(name kept, every module calls it) now only calls `ntfy-push.sh`: 🚨 high
+priority, everything else default. Title only, as before (public topic);
+bodies stay in the log. `hdd-health-check.sh`: 🚨/⚠️ to ntfy, the weekly 💾
+summary only to its log. `notify-unit-failure.sh`: ntfy only.
+`test-health-modules.sh`: the webhook test now checks that a failed ntfy push
+is logged. `scripts/health_webhook_url` is no longer read (left in place).
+
+**Verification:** `bash scripts/test-health-modules.sh` PASS; shellcheck clean
+(added a `source=` directive for the old SC1090 in `hdd-health-check.sh`); disk-check notifier with
+a dead topic: ⚠️ tried and failure printed, 💾 logged only; one real ⚠️ test
+push to the topic: accepted.
+
+**Not checked:** `docs/reference/infrastructure-diagram.md` still lists
+"System Reports" and "Analytics Reports" to Mattermost; if they use the same
+deleted webhook they fail too.
+
 ## [2026-12-15] Tarpit: /stats.json for the gmojsoski.com mission control panel
 
 **Goal:** owner asked for live numbers in the new "mission control" panel on

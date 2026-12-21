@@ -1,13 +1,14 @@
 #!/bin/bash
-# Phone push for critical alerts: ntfy-push.sh "<title>"
-# Called by health-check-engine.sh (🚨 alerts only) and notify-unit-failure.sh.
-# Mattermost still gets the full alert; this is the "look at Mattermost" nudge.
+# Phone push for alerts: ntfy-push.sh "<title>"
+# The only alert channel since 2026-12-21 (Mattermost dropped). Called by
+# health-check-engine.sh, hdd-health-check.sh and notify-unit-failure.sh.
+# Priority via NTFY_PRIORITY (🚨 high, others default).
 #
 # Sends the TITLE only. The topic lives on public ntfy.sh, where anyone who
 # knows the topic name can read it, and alert bodies carry paths and log lines.
 #
 # Topic URL comes from scripts/ntfy_topic_url (gitignored, like
-# health_webhook_url), e.g. https://ntfy.sh/<topic>. No file = no push.
+# the old health_webhook_url), e.g. https://ntfy.sh/<topic>. No file = no push.
 #
 # ponytail: dedup is one stamp file per title in tmpfs, 6h window. The health
 # engine has no alert throttling and re-alerts every hourly run, which would

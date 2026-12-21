@@ -151,24 +151,21 @@ else
         pass "refused connection reads as down"
     fi
 
-    # Notification delivery: http.server rejects POST with 501, so a correct
-    # implementation must report the failure rather than discard it.
+    # Notification delivery: http.server rejects POST with 501, so a failed
+    # ntfy push must show up in the log rather than vanish.
     notify_out=$(
+        cp "$SCRIPT_DIR/ntfy-push.sh" "$TMP/"
+        printf 'http://127.0.0.1:%s/hook' "$PORT" > "$TMP/ntfy_topic_url"
+        export NTFY_STATE_DIR="$TMP/ntfy-state"
         SCRIPT_DIR="$TMP"
-        printf 'http://127.0.0.1:%s/hook' "$PORT" > "$TMP/health_webhook_url"
         # shellcheck disable=SC2317,SC2329
         log() { printf "%s\n" "$1"; }
         eval "$(sed -n '/^send_slack_notification()/,/^}/p' "$ENGINE")"
-        # Quotes and a backslash: string-interpolated JSON would be invalid here.
-        send_slack_notification 'Title with "quotes"' 'body \ with "quotes" and \n' '🚨'
+        send_slack_notification 'Test alert' 'body' '⚠️'
     )
     case "$notify_out" in
-        *"FAILED to send"*) pass "non-200 webhook response is reported" ;;
-        *)                  fail "webhook failure went unreported: [$notify_out]" ;;
-    esac
-    case "$notify_out" in
-        *"could not encode"*) fail "quotes/backslashes broke JSON encoding" ;;
-        *)                    pass "quotes and backslashes encode cleanly" ;;
+        *"ERROR: ntfy-push: POST to ntfy failed"*) pass "failed ntfy push is reported" ;;
+        *) fail "ntfy failure went unreported: [$notify_out]" ;;
     esac
 
     # 80-public-links.sh: a 404 among the links must alert, naming that link only.

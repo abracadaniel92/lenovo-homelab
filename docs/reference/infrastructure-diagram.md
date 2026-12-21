@@ -264,7 +264,7 @@ graph TB
 - Caddyfile validation (main + all split configs)
 - Resource monitoring (Memory ≥85% warn, Disk ≥80% warn)
 - Backup verification (hourly integrity checks)
-- Mattermost notifications (@here for warnings, @all for critical)
+- ntfy push, title only (🚨 high priority, ⚠️ normal). Mattermost alerts dropped 2026-12-21
 
 ### Backup Strategy
 
