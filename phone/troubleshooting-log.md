@@ -5,6 +5,18 @@ Same format as the lemongrab log at
 [`docs/reference/troubleshooting-log.md`](../docs/reference/troubleshooting-log.md).
 The IMEI and serial number are kept out of this public repo.
 
+## [2026-12-21] Health check turns Wi-Fi off/on when the phone is unreachable
+
+**Change (lemongrab, live via /opt/homelab):** `scripts/health.d/75-phone.sh`:
+if port 8022 does not answer but `adb get-state` says `device`, it turns the
+phone's Wi-Fi off and on over USB and rechecks for 60 s. Back up: ⚠️ "Lab
+phone was off Wi-Fi". Still down: the usual 🚨. Adds up to ~2 min to the
+hourly run, and only while the phone is down (the unit has no start timeout).
+
+**Verification:** shellcheck clean. Real phone: "SSH up, battery 67%, charge
+cap on", no toggle. Copy with fake IP 192.0.2.1: toggled, then 🚨 after 1m57s;
+the real phone was back on POSOHIN and the check passed again afterwards.
+
 ## [2026-12-21] Off Wi-Fi: Android blocked the router after DNS failures
 
 **Symptom:** "🚨 Lab phone unreachable". Phone on, USB adb fine, sshd and

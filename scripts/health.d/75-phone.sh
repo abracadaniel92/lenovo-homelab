@@ -16,7 +16,19 @@
 PHONE_IP=192.168.1.62
 PHONE_MIN_BATTERY=40
 
-if ! timeout 6 bash -c "exec 3<>/dev/tcp/$PHONE_IP/8022" 2>/dev/null; then
+phone_ssh_up() { timeout 6 bash -c "exec 3<>/dev/tcp/$PHONE_IP/8022" 2>/dev/null; }
+
+# Self-heal: after DNS failures Android blocklists the only access point for
+# hours; Wi-Fi off/on over USB clears it (phone log 2026-12-21).
+if ! phone_ssh_up && command -v adb >/dev/null 2>&1 \
+    && timeout 10 adb get-state 2>/dev/null | grep -q device; then
+    log "Phone: SSH unreachable but on USB, toggling Wi-Fi"
+    timeout 20 adb shell 'cmd wifi set-wifi-enabled disabled; sleep 3; cmd wifi set-wifi-enabled enabled' >/dev/null 2>&1
+    for _ in 1 2 3 4 5 6; do sleep 10; phone_ssh_up && break; done
+    phone_ssh_up && send_slack_notification "⚠️ Lab phone was off Wi-Fi" "SSH unreachable; Wi-Fi off/on over USB brought it back." "⚠️"
+fi
+
+if ! phone_ssh_up; then
     log "CRITICAL: phone SSH ($PHONE_IP:8022) unreachable"
     send_slack_notification "🚨 Lab phone unreachable" "No answer on $PHONE_IP:8022 (Termux sshd). Off, off Wi-Fi, or Termux killed." "🚨"
 elif ! command -v adb >/dev/null 2>&1; then
