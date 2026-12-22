@@ -10,7 +10,7 @@ services:
       - default
 
   linkwarden:
-    image: ghcr.io/linkwarden/linkwarden:v2.17.0
+    image: ghcr.io/linkwarden/linkwarden:v2.18.0
     container_name: linkwarden
     env_file: .env
     environment:
