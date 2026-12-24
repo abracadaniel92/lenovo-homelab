@@ -2,7 +2,7 @@ name: stirling-pdf
 
 services:
   stirling-pdf:
-    image: stirlingtools/stirling-pdf:3.5.0
+    image: stirlingtools/stirling-pdf:3.6.3
     container_name: stirling-pdf
     restart: unless-stopped
     ports:
