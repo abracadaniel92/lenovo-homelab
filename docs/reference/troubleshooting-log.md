@@ -20,6 +20,11 @@ Left alone: `nextcloud-files-20251229-154005` and `-154020` (12K, just a
 BACKUP_INFO.txt each) and root-owned `nextcloud-data-extra-20251229-154242`
 (its `data/` is excluded from the B2 sync; size unknown without sudo).
 
+Follow-up same day: `nextcloud-data-extra-20251229-154242` was 547 MB, the
+same accounts plus `appdata_*` caches and an old `owncloud.db`. A root check
+found all 434 user files already in live Nextcloud or `nextcloud-old-photos`.
+Owner deleted it and both 12K folders (`sudo rm -rf .../nextcl*-20251229-*`).
+
 ## [2026-12-26] B2: superseded copies kept 60 days instead of 90
 
 **Symptom:** Backblaze mail "75% of the free Daily Storage Cap". Bucket
