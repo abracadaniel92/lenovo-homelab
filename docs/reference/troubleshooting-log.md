@@ -5,6 +5,21 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-26] Old Nextcloud files copy removed; 16 unique photos kept
+
+`/mnt/ssd/backups/nextcloud-files-20251229-154047` (378 MB, synced to B2
+nightly) was a one-off copy of the Nextcloud data dir from the old
+`gmojsoski` account era. Most of it was sample files and identical
+`.backup` duplicates; the real files exist in `contact@gmojsoski.com`
+(matched by filename). 16 photos from its `Documents/` (13 not in Immich
+either) were copied to `/mnt/ssd/backups/nextcloud-old-photos/`, verified
+with `cmp`, then the folder was deleted on owner confirmation. B2 moves the
+copies to `superseded/` (60-day grace).
+
+Left alone: `nextcloud-files-20251229-154005` and `-154020` (12K, just a
+BACKUP_INFO.txt each) and root-owned `nextcloud-data-extra-20251229-154242`
+(its `data/` is excluded from the B2 sync; size unknown without sudo).
+
 ## [2026-12-26] B2: superseded copies kept 60 days instead of 90
 
 **Symptom:** Backblaze mail "75% of the free Daily Storage Cap". Bucket
