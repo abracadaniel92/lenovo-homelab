@@ -15,7 +15,7 @@ LOG_FILE="/var/log/rclone-sync.log"
 BACKUP_DIR="/mnt/ssd/backups"
 REMOTE="b2-crypt:current"
 SUPERSEDED="b2-crypt:superseded"
-SUPERSEDED_KEEP_DAYS=90
+SUPERSEDED_KEEP_DAYS=60
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting B2 sync..." | tee -a "$LOG_FILE"
 

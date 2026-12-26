@@ -11,7 +11,7 @@
 #   2. archives uploaded unencrypted (TravelSync holds live Google OAuth creds)
 #      -> rclone crypt remote b2-crypt over a NEW bucket Goce-Lenovo-crypt
 #   3. unbounded growth
-#      -> sync script prunes superseded/ after 90 days; bucket lifecycle
+#      -> sync script prunes superseded/ after 60 days (was 90 until 2026-12-26); bucket lifecycle
 #         deletes hidden (overwritten/moved) versions after 1 day
 # The matching health check is health.d/60-offsite-freshness.sh, which switches
 # itself on once the timer below is enabled.

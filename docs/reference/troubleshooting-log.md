@@ -5,6 +5,24 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-26] B2: superseded copies kept 60 days instead of 90
+
+**Symptom:** Backblaze mail "75% of the free Daily Storage Cap". Bucket
+`Goce-Lenovo-crypt` held 7.0 GiB: `current/` 2.8 GiB, `superseded/` 4.1 GiB
+(85 day folders, ~65 MB/day lately). At 90 days it would level off near 9 GB,
+too close to the free 10 GB cap, where B2 refuses uploads and the nightly sync fails.
+
+**Change (live via /opt/homelab):** `scripts/sync-backups-to-b2.sh`
+`SUPERSEDED_KEEP_DAYS=60`. Owner's choice: B2 is the backup of the backup
+(Terra holds the main offsite copy). Note: Pi backups have NO Terra copy, so
+their offsite history is now 60 days.
+
+**Expected:** tonight's 03:00 run prunes `superseded/` folders before
+2026-10-27 (~1.5-2 GB), steady state ~3.9 GB superseded + ~3 GB current.
+
+**Verify:** `grep Pruning /var/log/rclone-sync.log | tail` and
+`rclone size b2-crypt:superseded` after 2026-12-27 03:00.
+
 ## [2026-12-21] deploy-hdd-health-check.sh links instead of copying
 
 Follow-up to the entry below. `scripts/deploy-hdd-health-check.sh` now runs
