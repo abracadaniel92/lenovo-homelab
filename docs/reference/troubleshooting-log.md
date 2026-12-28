@@ -5,6 +5,33 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-28] Weekly update check no longer runs out of Docker Hub quota
+
+**Symptom:** the Monday push listed 14 images to update and 6 under "could not
+check". Immich was one of the 6, and its 3.4.3 fixed a critical CVE. A second
+run the same day left 20 images unchecked.
+
+**Cause:** `docker buildx imagetools inspect` spends several Docker Hub requests
+per image, so one or two runs hit the 100/hour anonymous limit. Immich is on
+ghcr.io, so its failure was something else; unknown, because the script threw
+the error text away. The same check worked when repeated later.
+
+**Change (live, `scripts/` is live):** `scripts/update-check.sh`
+- reads digests with HTTP HEAD requests, which Docker Hub does not count, with
+  up to 3 retries;
+- prints the reason next to anything it could not check;
+- skips TravelSync (`IGNORE`; the owner may retire it).
+`scripts/test-update-check.sh` stubs `curl` too and covers the 401 token step,
+a 429, a timeout and an ignored container.
+
+**Verification:** self-check PASS, shellcheck clean. Three live runs in a row:
+0 unchecked, ~35-40 s each; two HEAD requests left the quota counter at 70.
+Immich, FreshRSS and Portainer (updated today) are off the list.
+Not yet seen: the timer's own run as root, next on Mon 2027-01-04 10:00.
+
+**Reverse condition:** if TravelSync stays, remove it from `IGNORE`. Its image
+dates from 2026-02-02.
+
 ## [2026-12-28] Portainer 2.45.4 -> 2.45.6 (Renovate #143)
 
 **Why:** security fixes (access control, LDAP/OAuth login, Go CVEs).
