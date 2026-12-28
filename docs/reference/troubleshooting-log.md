@@ -5,6 +5,23 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-28] Immich 3.4.2 -> 3.4.3 (critical exiftool RCE fix)
+
+**Why:** upstream fixed a critical CVE: code execution through exiftool when a
+file is uploaded. The weekly update push did not flag it; Immich was in its
+"could not check" list.
+
+**Change:** `pg_dumpall` first
+(`/mnt/ssd/backups/immich/immich-db-v3.4.2-2026-12-28-1943.sql.gz`, 194 MB,
+`gunzip -t` OK). Then in `/opt/homelab/docker/immich`: `docker compose pull`
+and `up -d --no-deps immich-server immich-machine-learning`. No file change:
+`IMMICH_VERSION=v3` is a moving tag. Postgres and Valkey untouched.
+
+**Verification:** `/api/server/version` 3.4.3, server healthy, public ping 200,
+migrations finished, ML `/ping` pong from the server container, 42070 assets.
+
+**Open:** v4.0.x is out (major, has breaking changes); needs its own session.
+
 ## [2026-12-26] Old Nextcloud files copy removed; 16 unique photos kept
 
 `/mnt/ssd/backups/nextcloud-files-20251229-154047` (378 MB, synced to B2
