@@ -5,6 +5,25 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-28] Vaultwarden 1.37.5 -> 1.38.0 (Renovate #145)
+
+**Why:** two medium security advisories; also required by Bitwarden clients
+2026.12.0 and newer.
+
+**Change:** `backup-engine.sh vaultwarden` first
+(`vaultwarden-20261228-194614.tar.gz`, verified). Then the tag in
+`/home/docker-projects/vaultwarden/docker-compose.yml`, `up -d --no-deps
+vaultwarden`, mirrored to the repo.
+
+**Verification:** `--version` 1.38.0, healthy, public `/`, `/alive` and
+`/api/config` 200, 611 ciphers before and after, `integrity_check` ok. Client
+login not tested. Blank `ADMIN_TOKEN` warning is expected (admin page off
+since 2026-10-18).
+
+**Open:** public registration is enabled (`SIGNUPS_ALLOWED: "true"`,
+`/api/config` reports `disableUserRegistration: false`) while README says
+"false" after account creation. Not changed; owner to decide.
+
 ## [2026-12-28] Immich 3.4.2 -> 3.4.3 (critical exiftool RCE fix)
 
 **Why:** upstream fixed a critical CVE: code execution through exiftool when a
