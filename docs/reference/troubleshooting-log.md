@@ -5,6 +5,21 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-28] Portainer 2.45.4 -> 2.45.6 (Renovate #143)
+
+**Why:** security fixes (access control, LDAP/OAuth login, Go CVEs).
+
+**Change:** container stopped, `portainer_portainer-data` tarred
+(`/mnt/ssd/backups/portainer/portainer-data-2.45.4-2026-12-28.tar.gz`,
+`gunzip -t` OK). Then the tag in
+`/mnt/ssd/docker-projects/portainer/docker-compose.yml`, `up -d --no-deps
+portainer`, copied to the repo. This also ends the drift where the repo pinned
+2.45.5 while 2.45.4 ran (log 2026-12-14); Homepage still has that drift.
+
+**Verification:** `/api/system/status` 2.45.6, database migrated, 9000 and 9443
+answer, admin account present. UI login not tested. `verify-services.sh` all
+green after both updates.
+
 ## [2026-12-28] FreshRSS 1.31.0 -> 1.31.1
 
 **Why:** upstream security release (SSRF, ingestion, networking fixes).
