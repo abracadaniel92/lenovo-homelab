@@ -16,8 +16,8 @@ services:
       ROCKET_BASE_URL: https://vault.gmojsoski.com
       # Database URL
       DATABASE_URL: /data/db.sqlite3
-      # Enable signups
-      SIGNUPS_ALLOWED: "true"
+      # Public signups off (account exists)
+      SIGNUPS_ALLOWED: "false"
       # Enable invitations
       INVITATIONS_ALLOWED: "true"
       # Web vault enabled

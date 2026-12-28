@@ -5,6 +5,23 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-28] Vaultwarden: public sign-ups turned off
+
+**Why:** `SIGNUPS_ALLOWED` was still `"true"`, so anyone could register on
+`vault.gmojsoski.com`. Closes the open item from the 1.38.0 update below.
+
+**Change:** `SIGNUPS_ALLOWED: "false"` in
+`/home/docker-projects/vaultwarden/docker-compose.yml` (copied to the repo),
+`docker compose up -d --no-deps vaultwarden`.
+
+**Verification:** a sign-up request for a dummy address on the public URL is
+refused ("Registration not allowed"). Healthy, public `/` 200, still 1 user,
+611 ciphers, no pending invitations.
+
+**Gotcha:** `/api/config` still says `disableUserRegistration: false`. That
+flag only turns true when invitations are off too (or mail is set up), so test
+the sign-up request itself.
+
 ## [2026-12-28] Mattermost 12.2.0 -> 12.2.1 (Renovate #141)
 
 **Why:** medium to high severity security fixes.
