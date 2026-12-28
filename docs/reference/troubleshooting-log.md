@@ -5,6 +5,24 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-28] FreshRSS 1.31.0 -> 1.31.1
+
+**Why:** upstream security release (SSRF, ingestion, networking fixes).
+
+**Change:** container stopped for a clean SQLite copy, data volume tarred without
+`cache/` (`/mnt/ssd/backups/freshrss/freshrss-data-1.31.0-2026-12-28.tar.gz`,
+9 MB, `gunzip -t` OK). Then the tag in `docker/freshrss/docker-compose.yml` and
+`up -d --no-deps freshrss` from `/opt/homelab/docker/freshrss`; it had been
+running from the old path with the space.
+
+**Verification:** 1.31.1, healthy, 16 feeds and 3326 entries before and after,
+`integrity_check` ok, feeds refreshed (58 new), public 200, API `greader.php` OK.
+
+**Gotcha:** run the refresh CLI as the web user: `docker exec -u www-data
+freshrss php cli/actualize-user.php --user=<user>`. As root it leaves
+root-owned `data/cache/*.spc` files the app can't overwrite (done here by
+mistake, fixed with `chown`).
+
 ## [2026-12-28] Vaultwarden: public sign-ups turned off
 
 **Why:** `SIGNUPS_ALLOWED` was still `"true"`, so anyone could register on
