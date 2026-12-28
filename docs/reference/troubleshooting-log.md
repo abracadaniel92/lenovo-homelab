@@ -5,6 +5,20 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-28] Mattermost 12.2.0 -> 12.2.1 (Renovate #141)
+
+**Why:** medium to high severity security fixes.
+
+**Change:** DB dump first
+(`/mnt/ssd/backups/mattermost/mattermost-db-12.2.0-2026-12-28.sql.gz`, 3.6 MB,
+`gunzip -t` OK). Then the tag in `/opt/homelab/docker/mattermost/docker-compose.yml`
+(repo-run) and `docker compose --profile productivity up -d --no-deps mattermost`.
+Postgres untouched.
+
+**Verification:** `mattermost version` 12.2.1, ping 200 local and public, 2339
+posts. Only error is the known, ignored SMTP test. After all three updates of
+the day `verify-services.sh` was all green.
+
 ## [2026-12-28] Vaultwarden 1.37.5 -> 1.38.0 (Renovate #145)
 
 **Why:** two medium security advisories; also required by Bitwarden clients
