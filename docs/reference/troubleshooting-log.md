@@ -5,6 +5,31 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-29] Nextcloud user files added to the nightly Terra backup
+
+**Goal:** the nightly Nextcloud backup held only the database and `config.php`; the
+user files (about 4.7 GB) had no backup.
+
+**Change (repo = live via /opt/homelab):** `scripts/backup-immich-terra.sh` now also
+- mirrors `<user>/files` to `/mnt/ssd_1tb/nextcloud-files` (rsync `--delete`, root
+  only), after checking that the disk is mounted;
+- sends that mirror to the Terra as a separate restic snapshot, so Immich keeps its
+  own snapshot history and is not re-read in full.
+It runs even if the Immich part fails, and any failure still makes the unit fail and
+push to ntfy. Trash, old versions, previews and `.mega` are left out on purpose.
+New self-check `scripts/test-nextcloud-copy.sh`; `terra/README.md` updated.
+
+**Verification:** self-check PASS, shellcheck clean. No real run yet.
+
+**Gotchas:** the mirror follows deletions the next night; older versions are only on
+the Terra. `70-terra.sh` looks at the newest snapshot of any kind, so an Immich-only
+failure shows up as a failed unit, not as a stale snapshot.
+
+**Still open:**
+- Confirm the first run (2026-12-30, about 04:00). The first upload may take around
+  3.5 hours at the ~3 Mbit/s measured in October.
+- Test restoring one Nextcloud file from the Terra.
+
 ## [2026-12-29] Correction: the Immich library does have an offsite backup
 
 The entry "Docker waits for the photo disk" below lists "The Immich library still has

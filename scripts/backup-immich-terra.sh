@@ -1,5 +1,6 @@
 #!/bin/bash
-# Back up the Immich originals + DB dumps and /mnt/ssd/backups to the Terra
+# Back up the Immich originals + DB dumps, /mnt/ssd/backups and the Nextcloud
+# user files (also mirrored to the photo disk) to the Terra
 # (restic over WireGuard to an append-only rest-server). See terra/README.md
 # Part B. Runs as root from backup-immich-terra.timer (04:00); exits non-zero
 # on failure, which fires notify-failure@ via OnFailure=.
@@ -18,4 +19,18 @@ export RESTIC_PASSWORD_FILE=/root/.config/restic/terra.pass
 
 # thumbs/ and encoded-video/ are left out on purpose: Immich regenerates them.
 lib=/mnt/ssd_1tb/immich-library
-restic backup "$lib/library" "$lib/upload" "$lib/profile" "$lib/backups" /mnt/ssd/backups
+rc=0
+restic backup "$lib/library" "$lib/upload" "$lib/profile" "$lib/backups" /mnt/ssd/backups || rc=$?
+
+# Nextcloud: one mirror on the photo disk, history on the Terra. Only <user>/files
+# is taken (no trash, versions or previews). .mega is left out on purpose; its rule
+# has to stay first, because rsync uses the first rule that matches.
+# Own restic run: a changed path list would make restic re-read all of Immich.
+nc_src=${NC_SRC:-/home/apps/nextcloud/app/data}
+nc_dst=${NC_DST:-/mnt/ssd_1tb/nextcloud-files}
+{ mountpoint -q /mnt/ssd_1tb &&
+  { [ -d "$nc_dst" ] || mkdir -m 700 "$nc_dst"; } &&
+  rsync -a --delete --exclude='.[mM][eE][gG][aA]*' \
+      --include='/*/' --include='/*/files/***' --exclude='*' "$nc_src/" "$nc_dst/" &&
+  restic backup --iexclude='.mega*' "$nc_dst"; } || rc=$?
+exit "$rc"

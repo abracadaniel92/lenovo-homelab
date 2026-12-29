@@ -88,6 +88,11 @@ KitchenOwl, TravelSync, FreshRSS dumps; about 530 MB on 2026-10-03). It's
 tiny next to the photos and gives those services a second offsite copy
 besides B2.
 
+Nextcloud user files (since 2026-12-29): `backup-immich-terra.sh` first mirrors
+`<user>/files` to `/mnt/ssd_1tb/nextcloud-files`, then sends that mirror as its own
+restic snapshot. Trash, old versions, previews and `.mega` are left out on purpose.
+Check: `scripts/test-nextcloud-copy.sh`.
+
 Don't back up the live Postgres dir (`docker/immich/postgres`). Copying it
 while it runs gives you a corrupt copy. The dumps in `backups/` are the DB
 backup.
