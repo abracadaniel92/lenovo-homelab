@@ -5,6 +5,47 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-29] Immich: 20 uploads hidden under the photo disk's mount point, restored
+
+**Symptom:** a scan of all container logs found one Immich `File failed checksum`
+warning. Its `integrity_report` table listed 19 missing originals, 24 missing
+thumbnails and 1 checksum mismatch, all reported 2026-11-07. Nothing had alerted.
+
+**Cause:** all 20 files uploaded on 2026-11-06 between 17:12 and 18:26 went to the
+root disk, into the folder hidden under `/mnt/ssd_1tb`. After the 16:32 reboot
+Immich started without the photo disk. `nofail` in `/etc/fstab` lets boot, and so
+Docker, carry on before the disk is mounted. A container that starts first keeps
+the hidden folder even if the disk mounts seconds later. That it was this race,
+and not a disk absent for hours, is likely (not verified). The 20:38 reboot
+brought the real disk back. Stirling-PDF wrote to the hidden folder again on
+2026-12-10 after the 17:46 reboot; no Immich files from that day were found there.
+
+**Change (live):**
+- Bind-mounted `/` read-only at a temp folder to see under the mount, then copied
+  the files into `/mnt/ssd_1tb/immich-library` with `cp -a --parents`, skipping
+  anything that already existed, and `cmp` on each copy.
+- One new photo had been given the same path as an older one (the checksum
+  mismatch). It was copied in as `<name>+1.heic` and its `asset."originalPath"`
+  updated to match. The older photo was never damaged.
+
+**Verification:** 20 of 20 originals match Immich's SHA-1, 0 of the 43 reported
+files absent, older photo matches its checksum. SMART passed, 0 reallocated or
+pending sectors.
+
+**Gotchas:**
+- `find` and `du` on `/mnt/ssd_1tb` cannot see hidden files. Use
+  `mount --bind / <tmp>` and look in `<tmp>/mnt/ssd_1tb`.
+- Immich reports missing files only in its own integrity report.
+
+**Still open:**
+- Nothing yet stops this at the next reboot: Docker must wait for the disk, and
+  the empty mount point should refuse writes.
+- The hidden originals are still on the root disk (72 MB).
+- Immich's nightly integrity check should show 0 missing files on 2026-12-30.
+- TravelSync: PDF uploads fail, PyMuPDF is not in the image (3 failures 2026-12-26).
+- Cal.com: 19 refused calls to `localhost:5555/api/v2/slots/available` in a week;
+  effect on bookings not tested.
+
 ## [2026-12-29] GoatCounter: 7 database migrations skipped since the 2.7.0 update
 
 **Symptom:** the owner could not log in and no reset email arrived. The container
