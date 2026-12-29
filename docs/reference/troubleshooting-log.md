@@ -5,6 +5,36 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-29] Docker waits for the photo disk; empty mount point locked
+
+**Goal:** stop containers from writing to the root disk when `/mnt/ssd_1tb` is not
+mounted at boot (see the Immich entry of the same day, below).
+
+**Change (live, run by the owner with sudo):**
+- New `/etc/systemd/system/docker.service.d/wait-photo-disk.conf`:
+  `After=mnt-ssd_1tb.mount`. Ordering only, so Docker should still start after the
+  device timeout if the disk is dead.
+- Hidden folder under the mount point emptied: 44 Immich files deleted, each only
+  after `cmp` matched its live copy; the 12 Stirling-PDF files moved to
+  `/root/hidden-ssd_1tb-20261229` (root only, contains a key).
+- `chattr +i` on the empty mount point directory on the root disk.
+
+**Verification:** script output `deleted: 44, kept: 0` and `Mount point locked`
+(a test write was refused); `systemctl show docker -p After` lists the mount;
+restored photos still match Immich's SHA-1; containers running. Boot behaviour
+not verified, no reboot yet.
+
+**Gotchas:**
+- If the disk is missing at boot, `immich_server`, `stirling-pdf`, `kiwix` and
+  `labscreen` should fail to start. Mount the disk, then `docker start` them.
+- To undo the lock: `mount --bind / <tmp>`, `chattr -i <tmp>/mnt/ssd_1tb`.
+
+**Still open:**
+- After the next reboot, check that those four containers are up and that the
+  disk was mounted before Docker started.
+- Delete `/root/hidden-ssd_1tb-20261229` once Stirling-PDF is known to be fine.
+- The Immich library still has no offsite backup.
+
 ## [2026-12-29] Immich: 20 uploads hidden under the photo disk's mount point, restored
 
 **Symptom:** a scan of all container logs found one Immich `File failed checksum`
