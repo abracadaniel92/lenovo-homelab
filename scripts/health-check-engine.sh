@@ -130,6 +130,8 @@ check_disk_space() {
     if [ "$usage" -gt 90 ]; then
         log "CRITICAL: Disk space on $label ($path) is at ${usage}%"
         send_slack_notification "🚨 CRITICAL: Low Disk Space" "Disk space on $label ($path) is at ${usage}%." "🚨"
+    else
+        log "Disk space OK: $label ($path) at ${usage}%"
     fi
 }
 
@@ -168,7 +170,8 @@ ensure_docker
 check_config_integrity
 check_memory_usage
 check_disk_space "/" "Root"
-check_disk_space "/mnt/ssd" "SSD"
+check_disk_space "/home" "Apps and data"
+check_disk_space "/mnt/ssd_1tb" "Photo disk"
 
 # Execute Modules from health.d
 if [ -d "$MODULES_DIR" ]; then

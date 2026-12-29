@@ -5,6 +5,18 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-29] Low disk space alert now covers /home and the photo disk
+
+**Symptom:** none yet, found by reading the check. `health-check-engine.sh` watched `/`
+and `/mnt/ssd`, which is a folder on `/`, so the same disk was checked twice. `/home`
+(67% used, most service data) and `/mnt/ssd_1tb` had no space alert.
+
+**Change (repo = live via /opt/homelab):** the engine checks `/`, `/home` and
+`/mnt/ssd_1tb`, alerts above 90%, and logs a line per disk when healthy.
+
+**Verification:** alert path tested with a stubbed `df` at 91% (alert) and 90% (quiet);
+real values log OK for all three disks.
+
 ## [2026-12-29] TravelSync retired
 
 **Why:** the owner no longer uses it. Its database held one user account and no trips,
