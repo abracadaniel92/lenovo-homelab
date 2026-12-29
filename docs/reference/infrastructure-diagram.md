@@ -64,7 +64,6 @@ graph TB
             subgraph UtilityServices["🛠️ Utilities (profile: utilities)"]
                 KITCHENOWL["KitchenOwl<br/>:8092<br/>shopping.gmojsoski.com<br/>27 Recipes<br/>Shopping Lists"]
                 GOKAPI["Gokapi<br/>:8091<br/>files.gmojsoski.com<br/>File Sharing"]
-                TRAVELSYNC["TravelSync<br/>:8000<br/>tickets.gmojsoski.com<br/>Travel Documents"]
                 GOATCOUNTER["GoatCounter<br/>:8088<br/>analytics.gmojsoski.com<br/>Web Analytics"]
                 LINKWARDEN["Linkwarden<br/>:8090<br/>linkwarden.gmojsoski.com<br/>Bookmarks + Archiving"]
                 UPTIME_KUMA["Uptime Kuma<br/>:3001<br/>Monitoring & Alerts<br/>60s intervals"]
@@ -83,7 +82,7 @@ graph TB
             end
 
             subgraph BackupSystem["💾 Backup System"]
-                LOCAL_BACKUPS["/mnt/ssd/backups/<br/>vaultwarden/ (48h max)<br/>nextcloud/ (48h max)<br/>kitchenowl/ (72h max)<br/>travelsync/ (72h max)<br/>linkwarden/ (96h max)"]
+                LOCAL_BACKUPS["/mnt/ssd/backups/<br/>vaultwarden/ (48h max)<br/>nextcloud/ (48h max)<br/>kitchenowl/ (72h max)<br/>linkwarden/ (96h max)"]
                 BACKUP_SCRIPTS["Backup Scripts<br/>Daily @ 2:00 AM<br/>backup-all-critical.sh<br/>Multi-tier Retention:<br/>6 hourly, 5 daily,<br/>4 weekly, 2 monthly,<br/>1 yearly"]
                 B2_SYNC["rclone Sync<br/>Daily @ 3:00 AM<br/>sync-backups-to-b2.sh<br/>→ Backblaze B2"]
             end
@@ -111,7 +110,6 @@ graph TB
     CADDY -->|20-media.caddyfile<br/>paperless.gmojsoski.com| PAPERLESS_WEB
     CADDY -->|20-media.caddyfile<br/>vault.gmojsoski.com| NGINX_VW
     CADDY -->|30-storage.caddyfile<br/>cloud.gmojsoski.com| NEXTCLOUD_APP
-    CADDY -->|30-storage.caddyfile<br/>tickets.gmojsoski.com| TRAVELSYNC
     CADDY -->|30-storage.caddyfile<br/>files.gmojsoski.com| GOKAPI
     CADDY -->|40-communication.caddyfile<br/>mattermost.gmojsoski.com| MATTERMOST_APP
     CADDY -->|40-communication.caddyfile<br/>poker.gmojsoski.com| PLANNING_POKER
@@ -145,7 +143,6 @@ graph TB
     VAULTWARDEN -.->|Daily Backup| BACKUP_SCRIPTS
     NEXTCLOUD_APP -.->|Daily Backup| BACKUP_SCRIPTS
     KITCHENOWL -.->|Daily Backup| BACKUP_SCRIPTS
-    TRAVELSYNC -.->|Daily Backup| BACKUP_SCRIPTS
     LINKWARDEN -.->|Daily Backup| BACKUP_SCRIPTS
     BACKUP_SCRIPTS -->|tar.gz archives| LOCAL_BACKUPS
     LOCAL_BACKUPS -->|rclone sync| B2_SYNC
@@ -199,7 +196,7 @@ graph TB
     class ThinkCentre,RaspberryPi hardware
     class CADDY,CLOUDFLARED_1,CLOUDFLARED_2,WATCHTOWER core
     class JELLYFIN media
-    class NEXTCLOUD_APP,VAULTWARDEN,NGINX_VW,GOKAPI,TRAVELSYNC storage
+    class NEXTCLOUD_APP,VAULTWARDEN,NGINX_VW,GOKAPI storage
     class PAPERLESS_WEB,MATTERMOST_APP,OUTLINE_APP productivity
     class KITCHENOWL,GOATCOUNTER,LINKWARDEN,UPTIME_KUMA,PORTAINER,HOMEPAGE,PLANNING_POKER,BOOKMARKS utility
     class HEALTH_CHECK,BACKUP_VERIFY,UPTIME_KUMA_PI,PIHOLE,UNBOUND monitoring
@@ -273,7 +270,7 @@ graph TB
 
 **Service Priority**:
 - **CRITICAL** (48h max age): Vaultwarden, Nextcloud
-- **IMPORTANT** (72h max age): TravelSync, KitchenOwl
+- **IMPORTANT** (72h max age): KitchenOwl
 - **MEDIUM** (96h max age): Linkwarden
 
 **Offsite Backup**:
@@ -288,7 +285,7 @@ graph TB
 **Caddy Split Config**:
 - `10-gmojsoski-home.caddy` - Personal homepage (gmojsoski.com / www → `/srv/site`)
 - `20-media.caddyfile` - Media services (Jellyfin, Paperless, Vaultwarden)
-- `30-storage.caddyfile` - Storage (Nextcloud, TravelSync, Gokapi)
+- `30-storage.caddyfile` - Storage (Nextcloud, Gokapi)
 - `40-communication.caddyfile` - Communication (Mattermost, Planning Poker)
 - `50-utilities.caddyfile` - Utilities (Analytics, Bookmarks, Shopping, Linkwarden)
 

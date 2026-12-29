@@ -7,7 +7,7 @@ Overview of the backup architecture and retention policies.
 ### Local Backups
 - **Location**: `/mnt/ssd/backups/`
 - **Schedule**: Daily at 2:00 AM
-- **Services**: Vaultwarden, Nextcloud, KitchenOwl, TravelSync
+- **Services**: Vaultwarden, Nextcloud, KitchenOwl
 
 ### Offsite Backups (Backblaze B2)
 - **Provider**: Backblaze B2 Cloud Storage
@@ -44,7 +44,6 @@ All backup scripts use the smart retention helper (`scripts/backup-retention-hel
 - `backup-vaultwarden.sh`
 - `backup-nextcloud.sh`
 - `backup-kitchenowl.sh`
-- `backup-travelsync.sh`
 - `backup-linkwarden.sh`
 
 ```bash
@@ -55,7 +54,6 @@ bash scripts/backup-all-critical.sh
 bash scripts/backup-vaultwarden.sh
 bash scripts/backup-nextcloud.sh
 bash scripts/backup-kitchenowl.sh
-bash scripts/backup-travelsync.sh
 bash scripts/backup-linkwarden.sh
 ```
 
@@ -67,7 +65,6 @@ bash scripts/backup-linkwarden.sh
 | Nextcloud | `/mnt/ssd/backups/nextcloud/` | High |
 | Paperless | Docker volumes (data, media) | High |
 | KitchenOwl | `/mnt/ssd/backups/kitchenowl/` | Medium |
-| TravelSync | `/mnt/ssd/backups/travelsync/` | Medium |
 | Linkwarden | `/mnt/ssd/backups/linkwarden/` | Medium |
 
 ## Verification
@@ -88,7 +85,6 @@ tail -f ~/backup-verification.log
 |---------|---------|
 | Vaultwarden (CRITICAL) | 48h |
 | Nextcloud (CRITICAL) | 48h |
-| TravelSync (IMPORTANT) | 72h |
 | KitchenOwl (IMPORTANT) | 72h |
 | Linkwarden (MEDIUM) | 96h |
 

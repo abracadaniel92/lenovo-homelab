@@ -76,14 +76,6 @@ if ! systemctl is-active --quiet cloudflared.service; then
     sleep 5
 fi
 
-# Check TravelSync
-if ! check_service_http "http://localhost:8000/api/health" 5; then
-    log "WARNING: TravelSync not responding. Restarting..."
-    cd /mnt/ssd/docker-projects/travelsync
-    docker compose restart
-    sleep 3
-fi
-
 # Check Planning Poker
 if ! check_service_http "http://localhost:3000/" 5; then
     log "WARNING: Planning Poker not responding. Restarting..."
@@ -163,14 +155,14 @@ while true; do
         cd /mnt/ssd/docker-projects/caddy && docker compose restart caddy
         sleep 5
     fi
-    
+
     # Check Cloudflare tunnel
     if ! systemctl is-active --quiet cloudflared.service; then
         echo "[$(date)] Cloudflare tunnel not running, restarting..."
         sudo systemctl restart cloudflared.service
         sleep 5
     fi
-    
+
     # Check Planning Poker
     if ! curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/ --max-time 3 | grep -q "200"; then
         if systemctl is-active --quiet planning-poker.service; then
@@ -178,7 +170,7 @@ while true; do
             sudo systemctl restart planning-poker.service
         fi
     fi
-    
+
     sleep 20
 done
 WATCHDOG_EOF
@@ -220,11 +212,10 @@ echo "6. Ensuring Docker containers auto-start..."
 # Update docker-compose files to use restart: always (if not already)
 for compose_file in \
     "/mnt/ssd/docker-projects/caddy/docker-compose.yml" \
-    "/mnt/ssd/docker-projects/travelsync/docker-compose.yml" \
     "/mnt/ssd/apps/nextcloud/docker-compose.yml"; do
     if [ -f "$compose_file" ]; then
         if ! grep -q "restart: always" "$compose_file"; then
-            echo "  Adding restart: always to $(basename $(dirname $compose_file))"
+            echo "  Adding restart: always to $(basename "$(dirname "$compose_file")")"
             # This would need manual edit or sed, but containers should already have it
         fi
     fi
@@ -269,8 +260,3 @@ echo "  tail -f /var/log/enhanced-health-check.log"
 echo ""
 echo "Services will now auto-recover from failures! 🛡️"
 echo ""
-
-
-
-
-

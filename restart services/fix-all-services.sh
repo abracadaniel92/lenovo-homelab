@@ -53,7 +53,6 @@ echo "4. Starting Docker containers..."
 declare -a containers=(
     "/mnt/ssd/apps/nextcloud:db"
     "/mnt/ssd/apps/nextcloud:app"
-    "/mnt/ssd/docker-projects/travelsync:app"
     "/mnt/ssd/docker-projects/goatcounter:goatcounter"
     "/mnt/ssd/docker-projects/uptime-kuma:uptime-kuma"
     "/mnt/ssd/docker-projects/kitchenowl:kitchenowl"
@@ -95,7 +94,7 @@ sleep 5
 # 8. Test local connectivity
 echo ""
 echo "7. Testing local connectivity..."
-for domain in tickets.gmojsoski.com poker.gmojsoski.com cloud.gmojsoski.com shopping.gmojsoski.com jellyfin.gmojsoski.com; do
+for domain in poker.gmojsoski.com cloud.gmojsoski.com shopping.gmojsoski.com jellyfin.gmojsoski.com; do
     code=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: $domain" http://localhost:8080 --max-time 3 2>&1 || echo "000")
     if [[ "$code" =~ ^[23] ]]; then
         echo "   ✅ $domain: $code"
@@ -124,6 +123,5 @@ echo ""
 echo "If services are still down:"
 echo "1. Check logs: docker logs <container-name>"
 echo "2. Check tunnel: cd /home/docker-projects/cloudflared && docker compose logs -f"
-echo "3. Restart external access: bash \"$(dirname \"$0\")/fix-external-access.sh\""
+echo "3. Restart external access: bash \"$(dirname "$0")/fix-external-access.sh\""
 echo ""
-

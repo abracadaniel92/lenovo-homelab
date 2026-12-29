@@ -5,6 +5,43 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-29] TravelSync retired
+
+**Why:** the owner no longer uses it. Its database held one user account and no trips,
+documents or uploads.
+
+**Change (live):**
+- `docker compose down` in `/home/docker-projects/travelsync` (container
+  `documents-to-calendar`, port 8000 now free).
+- `tickets.gmojsoski.com` and `travelsync.gmojsoski.com` removed from
+  `docker/caddy/config.d/30-storage.caddy` and `~/.cloudflared/config.yml`; caddy and
+  cloudflared restarted. Previous tunnel config: `config.yml.bak-pre-travelsync`.
+- Uptime Kuma monitor 5 paused (`active=0` in `kuma.db`, container restarted), as was
+  done for KitchenOwl.
+
+**Change (repo = live via /opt/homelab):** removed from `enhanced-health-check.sh`
+(owner approved), `health.d/30-services.sh`, `permanent-auto-recovery.sh`, the nightly
+backup (including `backup.d/travelsync.conf` and `backup-travelsync.sh`), backup
+verification, restore drill, update check and compose mirror; docs updated.
+
+**Verification:** `caddy validate` and `cloudflared ingress validate` OK; tunnel
+registered 4 connections; `verify-services.sh` all healthy; `tickets` returns 404;
+update-check and backup-freshness self-tests PASS; live local and offsite freshness
+modules report no problems.
+
+**Kept:** `/home/docker-projects/travelsync` (5 MB, with `.env`), image
+`travelsync-app` (4 GB), `/mnt/ssd/backups/travelsync` and `docker/travelsync/`.
+
+**Revive:** revert this commit (restores Caddy and scripts), re-add the two hostnames to
+the live tunnel config, `docker compose up -d` in the live folder, restart caddy and
+cloudflared, set monitor 5 active.
+
+**Still open:**
+- Owner: revoke its Google account access, Gemini API key and email app password. The
+  kept folder and backups hold live credentials until then.
+- Delete the kept folder, image and backups once the owner is sure.
+- Cloudflare DNS records for the two names were not touched.
+
 ## [2026-12-29] Nextcloud user files added to the nightly Terra backup
 
 **Goal:** the nightly Nextcloud backup held only the database and `config.php`; the

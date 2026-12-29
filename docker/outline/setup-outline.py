@@ -171,7 +171,6 @@ If a new service breaks things:
 ### Utilities
 - **Gokapi** (Port 8091): File sharing
 - **GoatCounter** (Port 8088): Web analytics
-- **TravelSync** (Port 8000): Travel document processing
 - **Bookmarks** (Port 5000): Flask bookmarks service
 - **Planning Poker** (Port 3000): Planning poker web application
 
@@ -275,7 +274,6 @@ bash scripts/backup-all-critical.sh
 bash scripts/backup-vaultwarden.sh
 bash scripts/backup-nextcloud.sh
 bash scripts/backup-kitchenowl.sh
-bash scripts/backup-travelsync.sh
 ```
 
 ### Backup Retention

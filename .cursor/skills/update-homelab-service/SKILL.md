@@ -85,7 +85,7 @@ Mounts must point at persistent storage paths (`/home/...`, `/mnt/ssd_1tb/...`, 
 
 ## 5. Back up first (stateful services)
 
-Mandatory for: Vaultwarden, Nextcloud, Immich, Outline, Mattermost, Linkwarden, Paperless, TravelSync, Cal.
+Mandatory for: Vaultwarden, Nextcloud, Immich, Outline, Mattermost, Linkwarden, Paperless, Cal.
 
 Use the `homelab-backup-restore` skill or directly:
 

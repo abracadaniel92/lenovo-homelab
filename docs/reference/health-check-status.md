@@ -20,7 +20,7 @@ The health check system runs **every hour** (changed from 3 minutes).
 
 3. **`scripts/enhanced-health-check.sh`** ✅
    - Script exists and is complete (336 lines)
-   - Monitors: Docker, Caddy, Cloudflare Tunnel, TravelSync, Planning Poker, Nextcloud, Jellyfin, Bookmarks, Gokapi
+   - Monitors: Docker, Caddy, Cloudflare Tunnel, Planning Poker, Nextcloud, Jellyfin, Bookmarks, Gokapi
 
 4. **`scripts/verify-health-check.sh`** ✅
    - New verification script created

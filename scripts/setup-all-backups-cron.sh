@@ -42,7 +42,7 @@ fi
 echo "✅ Automated backup cron job added!"
 echo ""
 echo "Schedule: Daily at 2:00 AM"
-echo "Backs up: Vaultwarden, Nextcloud, TravelSync, KitchenOwl"
+echo "Backs up: Vaultwarden, Nextcloud, KitchenOwl"
 echo "Log file: /var/log/backup-all-critical.log"
 echo ""
 echo "To verify:"

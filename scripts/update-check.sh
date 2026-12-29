@@ -14,10 +14,9 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-IGNORE="documents-to-calendar"                          # container names to skip, a|b (TravelSync: may be retired)
 newer=() unchecked=()
 declare -A names                                         # image ref -> its container names
-while read -r img name; do names[$img]+="${names[$img]:+, }$name"; done < <(docker ps --format '{{.Image}} {{.Names}}' | grep -vE " ($IGNORE)\$")
+while read -r img name; do names[$img]+="${names[$img]:+, }$name"; done < <(docker ps --format '{{.Image}} {{.Names}}')
 
 # Registry digest of a tag, "missing" (no such public image), or the failure reason.
 # HEAD requests on purpose: Docker Hub does not count them against its 100 pulls

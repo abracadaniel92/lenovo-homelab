@@ -19,7 +19,7 @@ echo "🔄 Backing up all critical services..."
 echo ""
 
 # Services to backup (in order)
-SERVICES=("vaultwarden" "nextcloud" "travelsync" "linkwarden")
+SERVICES=("vaultwarden" "nextcloud" "linkwarden")
 
 failed=()
 for service in "${SERVICES[@]}"; do
@@ -43,5 +43,4 @@ echo ""
 echo "📦 Backup locations:"
 echo "   Vaultwarden: /mnt/ssd/backups/vaultwarden/"
 echo "   Nextcloud:  /mnt/ssd/backups/nextcloud/"
-echo "   TravelSync: /mnt/ssd/backups/travelsync/"
 echo "   Linkwarden: /mnt/ssd/backups/linkwarden/"

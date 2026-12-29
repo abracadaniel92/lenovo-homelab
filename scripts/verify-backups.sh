@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2155,SC2012  # ls and local x=$(...) are fine here: names are generated, results are checked
 ###############################################################################
 # Backup Verification Script
 # Checks backup integrity, age, and completeness for all critical services
@@ -15,7 +16,7 @@ if ! touch "$LOG_FILE" 2>/dev/null; then
 fi
 
 # Rotate log
-if [ -f "$LOG_FILE" ] && [ $(stat -c%s "$LOG_FILE" 2>/dev/null || echo 0) -gt $MAX_LOG_SIZE ]; then
+if [ -f "$LOG_FILE" ] && [ "$(stat -c%s "$LOG_FILE" 2>/dev/null || echo 0)" -gt "$MAX_LOG_SIZE" ]; then
     mv "$LOG_FILE" "${LOG_FILE}.old" 2>/dev/null || true
     touch "$LOG_FILE" 2>/dev/null || true
 fi
@@ -157,6 +158,7 @@ get_latest_backup() {
         return 1
     fi
 
+    # shellcheck disable=SC2086  # the pattern must glob
     local latest_backup=$(ls -t "$backup_dir"/${file_pattern} 2>/dev/null | head -1)
 
     if [ -z "$latest_backup" ]; then
@@ -235,7 +237,7 @@ Check backup cron jobs and logs." "🚨"
 *Status:* Corrupted (tar.gz extraction test failed)
 
 *Action Required:*
-1. Check backup file: \`ls -lh "$latest_backup"\`
+1. Check backup file: \`ls -lh \"$latest_backup\"\`
 2. Run new backup immediately: \`bash scripts/backup-${service_name,,}.sh\`
 3. Verify old backups are intact
 
@@ -260,11 +262,6 @@ fi
 # Nextcloud (CRITICAL - max age: 48 hours, min size: 10MB)
 if ! verify_service_backup "Nextcloud" "/mnt/ssd/backups/nextcloud" "nextcloud-*.tar.gz" 48 10; then
     FAILED_SERVICES+=("Nextcloud")
-fi
-
-# TravelSync (IMPORTANT - max age: 72 hours, min size: 1MB)
-if ! verify_service_backup "TravelSync" "/mnt/ssd/backups/travelsync" "travelsync-*.tar.gz" 72 1; then
-    FAILED_SERVICES+=("TravelSync")
 fi
 
 # KitchenOwl (IMPORTANT - max age: 72 hours, min size: 1MB)

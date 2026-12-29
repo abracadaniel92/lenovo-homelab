@@ -47,7 +47,6 @@ Reverse proxy is **Caddy** (`localhost:8080`), fronted by a **Cloudflare Tunnel*
 | Linkwarden | linkwarden.gmojsoski.com | Bookmarks + web archiving |
 | FreshRSS | rss.gmojsoski.com | RSS aggregator |
 | GoatCounter | analytics.gmojsoski.com | Web analytics |
-| TravelSync | tickets.gmojsoski.com | Travel document processing |
 | Cal | cal.gmojsoski.com | Scheduling / booking pages |
 | Outline | local only | Wiki / knowledge base |
 | Home Assistant + Mosquitto | local only | Home automation, MQTT broker |

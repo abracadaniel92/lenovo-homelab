@@ -61,7 +61,6 @@ bash scripts/backup-all-critical.sh
 bash scripts/backup-vaultwarden.sh
 bash scripts/backup-nextcloud.sh
 bash scripts/backup-kitchenowl.sh
-bash scripts/backup-travelsync.sh
 ```
 
 ### Sync to Backblaze B2

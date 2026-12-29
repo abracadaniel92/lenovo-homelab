@@ -10,7 +10,6 @@ A simple, secure approach to managing secrets for the lemongrab home server.
 |---------|-------------|------------------|------|
 | Nextcloud | PostgreSQL password | docker-compose.yml (plaintext) | Medium |
 | Vaultwarden | Admin token | docker-compose.yml | Medium |
-| TravelSync | API keys, JWT secret | .env file (not in git) | Low |
 | Cloudflare | Tunnel credentials | ~/.cloudflared/*.json | Low |
 | Gokapi | Auth salts | config/config.json | Low |
 | Pi-hole | Web password | docker-compose.yml | Low |
@@ -116,12 +115,6 @@ nextcloud:
 vaultwarden:
   admin_token: "GENERATE_STRONG_TOKEN_HERE"
 
-travelsync:
-  google_api_key: "YOUR_GOOGLE_API_KEY"
-  admin_password: "YOUR_ADMIN_PASSWORD"
-  jwt_secret: "GENERATE_64_CHAR_SECRET"
-  email_password: "YOUR_EMAIL_APP_PASSWORD"
-
 pihole:
   web_password: "YOUR_PIHOLE_PASSWORD"
 
@@ -197,17 +190,6 @@ if [ -n "$NEXTCLOUD_PW" ] && [ "$NEXTCLOUD_PW" != "null" ]; then
     # Update docker-compose.yml or .env
     echo "  ✅ Nextcloud PostgreSQL password updated"
 fi
-
-# TravelSync
-cat > /home/docker-projects/travelsync/.env << EOF
-GOOGLE_API_KEY=$(get_secret '.travelsync.google_api_key')
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=$(get_secret '.travelsync.admin_password')
-JWT_SECRET_KEY=$(get_secret '.travelsync.jwt_secret')
-EMAIL_PASSWORD=$(get_secret '.travelsync.email_password')
-GOOGLE_CALENDAR_HEADLESS=true
-EOF
-echo "  ✅ TravelSync .env updated"
 
 # Vaultwarden
 VAULT_TOKEN=$(get_secret '.vaultwarden.admin_token')

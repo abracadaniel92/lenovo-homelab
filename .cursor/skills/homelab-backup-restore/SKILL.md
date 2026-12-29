@@ -1,6 +1,6 @@
 ---
 name: homelab-backup-restore
-description: Run, configure, verify, or restore homelab backups for services like Vaultwarden, Nextcloud, TravelSync, Linkwarden, the Pi's nightly backup, plus the B2 and Terra offsite copies. Use when the user says "back up X", "restore from B2", "verify backups are working", "set up backup cron for new service", "add a backup config", or otherwise wants to operate the backup system.
+description: Run, configure, verify, or restore homelab backups for services like Vaultwarden, Nextcloud, Linkwarden, the Pi's nightly backup, plus the B2 and Terra offsite copies. Use when the user says "back up X", "restore from B2", "verify backups are working", "set up backup cron for new service", "add a backup config", or otherwise wants to operate the backup system.
 ---
 
 # Homelab Backup & Restore
@@ -15,7 +15,7 @@ scripts/
 ├── backup-all-critical.sh        # wrapper: runs all critical services
 ├── backup-retention-helper.sh    # smart retention (READ-ONLY)
 ├── backup.d/
-│   ├── linkwarden.conf / nextcloud.conf / travelsync.conf / vaultwarden.conf
+│   ├── linkwarden.conf / nextcloud.conf / vaultwarden.conf
 │   └── pi.conf                   # TYPE=EXTERNAL: freshness check only; the Pi pushes its own archive
 ├── verify-backups.sh             # safety net for backup health
 ├── restore-drill.sh              # prove a backup restores
@@ -72,7 +72,7 @@ Choose the right `TYPE` in the conf file:
 - `SQLITE_TAR` — SQLite online backup + tar of the data dir (Vaultwarden)
 - `PG_DUMP_AND_TAR` — pg_dump + tar of config (Nextcloud)
 - `PG_DUMP_AND_DIRS` — pg_dump + tar of chosen data dirs (Linkwarden)
-- `TAR` — tar a directory live, no DB (TravelSync)
+- `TAR` — tar a directory live, no DB
 - `DOCKER_TAR` — stop container, tar a data dir, restart container
 - `TAR_DIR` — tar specific subdirs of a parent
 - `FILE` — single-file copy

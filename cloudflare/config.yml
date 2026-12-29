@@ -28,16 +28,8 @@ ingress:
   - hostname: bookmarks.gmojsoski.com
     service: http://localhost:8080
 
-  # TravelSync (routed through Caddy)
-  - hostname: tickets.gmojsoski.com
-    service: http://localhost:8080
-
   # Planning Poker (routed through Caddy)
   - hostname: poker.gmojsoski.com
-    service: http://localhost:8080
-
-  # Travelsync (routed through Caddy)
-  - hostname: travelsync.gmojsoski.com
     service: http://localhost:8080
 
   # Vaultwarden (routed through Caddy)

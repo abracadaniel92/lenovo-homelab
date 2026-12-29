@@ -45,11 +45,11 @@ check() {
 
 echo "update-check:"
 NEXT=$'\n\nNext: one at a time, read release notes, follow the update-homelab-service runbook. Pinned versions: see the Renovate PRs.'
-STUB_IMAGES=$'postgres:16 db\nlocal-build:dev lb\ntravelsync-app ts'
+STUB_IMAGES=$'postgres:16 db\nlocal-build:dev lb'
 check "nothing moved, untagged local build not flagged" "$("$CHECK" --print)" "all up to date"
 
-STUB_IMAGES=$'caddy:latest caddy\npostgres:16 db1\npostgres:16 db2\ncf78e76683b9 stale\nmine:local m\nghcr.io/x/app:1 app\nghcr.io/x/down:1 down\ncaddy:latest documents-to-calendar'
-check "moved tag + bare image ID listed, same digest and local builds and ignored names skipped, failures reported with reason" \
+STUB_IMAGES=$'caddy:latest caddy\npostgres:16 db1\npostgres:16 db2\ncf78e76683b9 stale\nmine:local m\nghcr.io/x/app:1 app\nghcr.io/x/down:1 down'
+check "moved tag + bare image ID listed, same digest and local builds skipped, failures reported with reason" \
     "$("$CHECK" --print)" "📦 2 container(s) have a newer image
 
 Update:

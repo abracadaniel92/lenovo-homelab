@@ -165,7 +165,7 @@ before diagnosing anything; your incident may already be documented.
   the Caddy `config.d/` snippets are closer to truth.
 - `docker/` still has dirs for stacks that no longer run: `beszel`,
   `scrutiny`, `ntfy` (rolled back 2026-07-28), `kitchenowl` (removed
-  2026-07-28), `clawdbot`. `docker ps` is the truth for what runs.
+  2026-07-28), `clawdbot`, `travelsync` (retired 2026-12-29). `docker ps` is the truth for what runs.
 - The `restart services/` directory has a space in its name — quote paths.
 
 ## Non-negotiable habits

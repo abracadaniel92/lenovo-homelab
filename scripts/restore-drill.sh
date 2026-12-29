@@ -25,7 +25,7 @@
 ###############################################################################
 set -uo pipefail
 
-SERVICES="vaultwarden nextcloud travelsync linkwarden"
+SERVICES="vaultwarden nextcloud linkwarden"
 BACKUP_ROOT="/mnt/ssd/backups"
 PG_IMAGE="postgres:16-alpine"
 
@@ -195,23 +195,6 @@ drill_nextcloud() {
     echo "    tables=${tables:-?} users=${users:-?}"
     want_gt "$tables" 20 "schema restored ($tables tables)" "too few tables restored (${tables:-0})"
     want_gt "$users" 0 "user accounts restored" "no user accounts in restore"
-}
-
-drill_travelsync() {
-    local arch dir
-    arch=$(newest "$BACKUP_ROOT/travelsync" "travelsync-*.tar.gz")
-    [ -n "$arch" ] || { bad "no archive found"; return; }
-    echo "    archive: $(basename "$arch")"
-    dir="$WORK/ts"; mkdir -p "$dir"
-    tar -xzf "$arch" -C "$dir" 2>/dev/null || { bad "does not extract"; return; }
-
-    if [ ! -f "$dir/documents_calendar.db" ]; then bad "database MISSING"; return; fi
-    ok "database present"
-    sqlite_check "$dir/documents_calendar.db" "travelsync db"
-    # Google OAuth material: without these the restored service cannot talk to
-    # Calendar and needs a manual reauthorisation.
-    want_file "$dir/credentials.json" "credentials.json present" "credentials.json MISSING"
-    want_file "$dir/token.pickle" "token.pickle present" "token.pickle MISSING"
 }
 
 drill_linkwarden() {

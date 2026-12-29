@@ -270,7 +270,6 @@ To add:
 - `mattermost.gmojsoski.com`
 - `vault.gmojsoski.com`
 - `bookmarks.gmojsoski.com`
-- `tickets.gmojsoski.com`
 - `poker.gmojsoski.com`
 - `files.gmojsoski.com`
 - `analytics.gmojsoski.com`
@@ -383,7 +382,6 @@ If disabling IPv6 in the admin UI doesn't work, create a custom dnsmasq config f
    server=/files.gmojsoski.com/#
    server=/paperless.gmojsoski.com/#
    server=/bookmarks.gmojsoski.com/#
-   server=/tickets.gmojsoski.com/#
    server=/poker.gmojsoski.com/#
    server=/analytics.gmojsoski.com/#
    ```

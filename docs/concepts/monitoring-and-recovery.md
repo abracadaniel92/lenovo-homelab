@@ -27,7 +27,6 @@ The server has a multi-layer monitoring system that ensures services stay online
 - Docker daemon
 - Caddy (reverse proxy) - CRITICAL
 - Cloudflare Tunnel
-- TravelSync
 - Planning Poker
 - Nextcloud
 - Jellyfin
@@ -183,7 +182,6 @@ Caddy (localhost:8080)
     ├─► shopping.gmojsoski.com → 172.17.0.1:8092 (KitchenOwl)
     ├─► jellyfin.gmojsoski.com → 172.17.0.1:8096 (Jellyfin)
     ├─► poker.gmojsoski.com → 172.17.0.1:3000 (Planning Poker)
-    ├─► tickets.gmojsoski.com → 172.17.0.1:8000 (TravelSync)
     ├─► vault.gmojsoski.com → 172.17.0.1:8083 (Vaultwarden via Nginx)
     └─► ...more services
 ```
@@ -202,7 +200,6 @@ Caddy (localhost:8080)
 **Services Backed Up**:
 - Vaultwarden (passwords) - `/mnt/ssd/backups/vaultwarden/`
 - Nextcloud (files & DB) - `/mnt/ssd/backups/nextcloud/`
-- TravelSync (travel data) - `/mnt/ssd/backups/travelsync/`
 - KitchenOwl (shopping lists) - `/mnt/ssd/backups/kitchenowl/`
 
 **Retention**: Last 30 backups per service

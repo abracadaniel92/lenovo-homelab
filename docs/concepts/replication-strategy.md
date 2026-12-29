@@ -86,7 +86,6 @@
 
 | Service | Data Size | Replication Type | Priority |
 |---------|-----------|------------------|----------|
-| **TravelSync** | <1MB | Offsite backup | Medium |
 | **KitchenOwl** | ~1MB | Offsite backup | Medium |
 | **Gokapi** | Variable | Offsite backup | Medium |
 

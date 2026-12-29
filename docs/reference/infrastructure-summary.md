@@ -54,7 +54,6 @@ The lab consists of two devices:
 | **Homepage** | 3002 | - | Dashboard |
 | **Portainer** | 9000 | - | Docker UI |
 | **Gokapi** | 8091 | files.gmojsoski.com | File sharing |
-| **TravelSync** | 8000 | tickets.gmojsoski.com | Travel docs |
 | **Watchtower** | - | - | Auto-updates 2 AM |
 | **Nginx (Vaultwarden)** | 8083 | - | iOS DELETE fix |
 
@@ -143,7 +142,6 @@ bash "/home/goce/Desktop/Cursor projects/Pi-version-control/restart services/fix
 | Vaultwarden | `/mnt/ssd/backups/vaultwarden/` | Daily 2 AM |
 | Nextcloud | `/mnt/ssd/backups/nextcloud/` | Daily 2 AM |
 | KitchenOwl | `/mnt/ssd/backups/kitchenowl/` | Daily 2 AM |
-| Travelsync | `/mnt/ssd/backups/travelsync/` | Daily 2 AM |
 
 **Retention**: 30 backups per service
 

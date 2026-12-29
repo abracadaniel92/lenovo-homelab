@@ -13,7 +13,7 @@ set -euo pipefail
 REPO=/opt/homelab
 STACKS=(
     /home/docker-projects/{cloudflared,homepage,kitchenowl,linkwarden,mosquitto}
-    /home/docker-projects/{nginx-vaultwarden,goatcounter,jellyfin,paperless,portainer,travelsync,uptime-kuma,vaultwarden}
+    /home/docker-projects/{nginx-vaultwarden,goatcounter,jellyfin,paperless,portainer,uptime-kuma,vaultwarden}
     /home/apps/nextcloud
 )
 
