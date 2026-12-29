@@ -5,6 +5,43 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-29] GoatCounter: 7 database migrations skipped since the 2.7.0 update
+
+**Symptom:** the owner could not log in and no reset email arrived. The container
+log also held about 500 `no such table: bots` errors.
+
+**Cause:** two separate things.
+- No SMTP is configured, so GoatCounter prints password reset emails to its log
+  (`docker logs goatcounter`). The lost login was most likely a forgotten
+  password (not verified); the account itself was intact.
+- The 2.6.0 -> 2.7.0 tag bump on 2026-09-26 never ran `db migrate`. GoatCounter
+  warns `7 pending migrations ... continuing but things may be broken` at
+  startup and carries on, so `/count` returning 200 hid it.
+
+**Change (live):** in `/home/docker-projects/goatcounter`: `docker stop
+goatcounter`, copied `goatcounter-data` to `goatcounter-data-pre-migrate-20261229`,
+ran the migrations on a scratch copy, then on the live data:
+```bash
+docker run --rm -v "$PWD/goatcounter-data":/home/goatcounter/db \
+  arp242/goatcounter:2.7.0 db migrate \
+  -db sqlite+/home/goatcounter/db/goatcounter.sqlite3 all
+docker start goatcounter
+```
+Compose file unchanged.
+
+**Verification:** `db migrate ... pending` says `no pending migrations`;
+`quick_check` ok; 477 visits before and after; login page 200; the startup
+warning is gone; `verify-services.sh` all green. No errors in the first 28
+seconds after the restart, which is too short to prove the `bots` error is gone.
+
+**Gotchas:** after any GoatCounter tag bump, run `db migrate ... pending`.
+
+**Still open:**
+- Check `docker logs --since 2026-12-29T22:17:06Z goatcounter | grep -c ERROR`
+  after a day (expect 0).
+- Delete `goatcounter-data-pre-2.7.0` and `goatcounter-data-pre-migrate-20261229`
+  once the dashboard has been used without problems.
+
 ## [2026-12-28] Weekly update check no longer runs out of Docker Hub quota
 
 **Symptom:** the Monday push listed 14 images to update and 6 under "could not
