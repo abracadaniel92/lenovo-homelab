@@ -5,6 +5,16 @@ This log documents specific issues encountered on the server and their fixes.
 This is lemongrab's log. The other devices keep their own in their folders:
 [Pi](../../pihole/troubleshooting-log.md), [Terra](../../terra/troubleshooting-log.md).
 
+## [2026-12-29] Correction: the Immich library does have an offsite backup
+
+The entry "Docker waits for the photo disk" below lists "The Immich library still has
+no offsite backup" as open. That is wrong. `backup-immich-terra.timer` copies
+originals, uploads and database dumps to the Terra every night (last run 2026-12-29
+04:06, exit 0; weekly restic check passed 2026-12-27).
+
+The 20 files restored today were never in it: the backup reads the photo disk, and
+they were hidden under its mount point. The 2026-12-30 04:00 run should pick them up.
+
 ## [2026-12-29] Docker waits for the photo disk; empty mount point locked
 
 **Goal:** stop containers from writing to the root disk when `/mnt/ssd_1tb` is not
