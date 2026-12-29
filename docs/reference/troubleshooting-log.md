@@ -39,7 +39,8 @@ cloudflared, set monitor 5 active.
 **Still open:**
 - Owner: revoke its Google account access, Gemini API key and email app password. The
   kept folder and backups hold live credentials until then.
-- Delete the kept folder, image and backups once the owner is sure.
+- Do not delete the kept folder, image or backups: the owner wants to be able to bring
+  it back (decided 2026-12-29). If the credentials were revoked, a revival needs new ones.
 - Cloudflare DNS records for the two names were not touched.
 
 ## [2026-12-29] Nextcloud user files added to the nightly Terra backup
